@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>薪资与贷款 · 现金结余对比</title>
+  <style>
+    /* =====================================================================
+       Zero-Dependency Pure CSS · Works 100% Offline in Chrome / Edge / Safari
+       ===================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+    button, input { font-family: inherit; }
+    button { border: none; background: none; padding: 0; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Page themes */
+    body.theme-minimal { background: #F1F4F9; color: #0F172A; }
+    body.theme-dark    { background: #070B14; color: #F1F5F9; }
+    body.theme-warm    { background: #F3EFE8; color: #1E292B; }
+    body.theme-fluent  { background: #ECF0F5; color: #1B2430; }
+
+    /* Layout shell */
+    .page-wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Style Switcher Toolbar */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+    }
+    body.theme-minimal .top-bar { background: #FFFFFF; border-color: #DCE3EE; box-shadow: 0 1px 3px rgba(15,23,42,0.04); }
+    body.theme-dark    .top-bar { background: #0F1626; border-color: #1E293B; }
+    body.theme-warm    .top-bar { background: #FFFFFF; border-color: #E5DDD0; box-shadow: 0 1px 3px rgba(31,78,95,0.04); }
+    body.theme-fluent .top-bar { background: #FFFFFF; border-color: #D8E0EA; box-shadow: 0 1px 3px rgba(15,23,42,0.04); }
+
+    /* Policy Bar (五险一金增长 + 公积金抵扣房贷 + 利率优惠 + 通勤成本) */
+    .policy-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font-size: 12px;
+    }
+    .policy-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+    }
+    .policy-row-divider {
+      padding-top: 9px;
+      border-top: 1px dashed rgba(148,163,184,0.28);
+    }
+    .commute-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .commute-pill {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.14s ease;
+    }
+    body.theme-minimal .commute-pill { background: #F1F5F9; border-color: #E2E8F0; color: #475569; }
+    body.theme-minimal .commute-pill.active { background: #2563EB; border-color: #2563EB; color: #FFFFFF; font-weight: 600; }
+    body.theme-dark .commute-pill { background: #131C30; border-color: #26334D; color: #94A3B8; }
+    body.theme-dark .commute-pill.active { background: #38BDF8; border-color: #38BDF8; color: #070B14; font-weight: 600; }
+    body.theme-warm .commute-pill { background: #FAF8F5; border-color: #E5DDD0; color: #5D6664; }
+    body.theme-warm .commute-pill.active { background: #1F4E5F; border-color: #1F4E5F; color: #FFFFFF; font-weight: 600; }
+    body.theme-fluent .commute-pill { background: #F1F5F9; border-color: #D8E0EA; color: #526277; }
+    body.theme-fluent .commute-pill.active { background: #0F6CBD; border-color: #0F6CBD; color: #FFFFFF; font-weight: 600; }
+    body.theme-minimal .policy-bar { background: #FFFFFF; border-color: #DCE3EE; }
+    body.theme-dark    .policy-bar { background: #0F1626; border-color: #1E293B; }
+    body.theme-warm    .policy-bar { background: #FFFFFF; border-color: #E5DDD0; }
+    body.theme-fluent  .policy-bar { background: #FFFFFF; border-color: #D8E0EA; }
+    .policy-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+    .policy-item { display: inline-flex; align-items: center; gap: 6px; }
+    .policy-item label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 500; }
+    .mini-num {
+      width: 58px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      text-align: right;
+    }
+    body.theme-minimal .mini-num,
+    body.theme-fluent  .mini-num { border: 1px solid #CBD5E1; background: #F8FAFC; color: #0F172A; }
+    body.theme-warm    .mini-num { border: 1px solid #DDD5C7; background: #FAF8F5; color: #1E292B; }
+    body.theme-dark    .mini-num { border: 1px solid #334155; background: #0B101B; color: #F8FAFC; }
+    .mini-num:disabled { opacity: 0.45; cursor: not-allowed; }
+    .policy-badge {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    body.theme-minimal .policy-badge { background: #EFF6FF; color: #1D4ED8; }
+    body.theme-dark    .policy-badge { background: #132238; color: #38BDF8; }
+    body.theme-warm    .policy-badge { background: #F5EFE6; color: #1F4E5F; }
+    body.theme-fluent  .policy-badge { background: #EAF3FC; color: #0F6CBD; }
+
+    .style-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .style-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    body.theme-minimal .style-tab { color: #475569; }
+    body.theme-minimal .style-tab:hover { background: #F1F5F9; color: #0F172A; }
+    body.theme-minimal .style-tab.active { background: #EFF6FF; border-color: #BFDBFE; color: #1D4ED8; font-weight: 600; }
+
+    body.theme-dark .style-tab { color: #94A3B8; }
+    body.theme-dark .style-tab:hover { background: #162036; color: #F8FAFC; }
+    body.theme-dark .style-tab.active { background: #172540; border-color: #38BDF880; color: #38BDF8; font-weight: 600; }
+
+    body.theme-warm .style-tab { color: #5D6664; }
+    body.theme-warm .style-tab:hover { background: #F6F2EB; color: #1E292B; }
+    body.theme-warm .style-tab.active { background: #1F4E5F; border-color: #1F4E5F; color: #FFFFFF; font-weight: 600; }
+
+    body.theme-fluent .style-tab { color: #526277; }
+    body.theme-fluent .style-tab:hover { background: #EDF2F8; color: #1B2430; }
+    body.theme-fluent .style-tab.active { background: #EAF3FC; border-color: #93C5FD; color: #0F6CBD; font-weight: 600; }
+
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.18);
+      flex-shrink: 0;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    body.theme-minimal .btn-ghost { background: #F8FAFC; border-color: #DCE3EE; color: #334155; }
+    body.theme-minimal .btn-ghost:hover { background: #EFF4FA; }
+    body.theme-minimal .btn-primary { background: #2563EB; color: #FFFFFF; }
+    body.theme-minimal .btn-primary:hover { background: #1D4ED8; }
+
+    body.theme-dark .btn-ghost { background: #131C30; border-color: #26334D; color: #CBD5E1; }
+    body.theme-dark .btn-ghost:hover { background: #1B2742; }
+    body.theme-dark .btn-primary { background: #38BDF8; color: #070B14; font-weight: 600; }
+    body.theme-dark .btn-primary:hover { background: #7DD3FC; }
+
+    body.theme-warm .btn-ghost { background: #FAF8F5; border-color: #DDD5C7; color: #1F4E5F; }
+    body.theme-warm .btn-ghost:hover { background: #F1EBE0; }
+    body.theme-warm .btn-primary { background: #1F4E5F; color: #FFFFFF; }
+    body.theme-warm .btn-primary:hover { background: #163C4A; }
+
+    body.theme-fluent .btn-ghost { background: #F6F8FB; border-color: #D1DBE6; color: #1B2430; }
+    body.theme-fluent .btn-ghost:hover { background: #E9EFF7; }
+    body.theme-fluent .btn-primary { background: #0F6CBD; color: #FFFFFF; }
+    body.theme-fluent .btn-primary:hover { background: #0B5A9E; }
+
+    /* App Window Frame */
+    .app-window {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid transparent;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    body.theme-dark .app-window { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); }
+
+    /* Grids */
+    .grid-split {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      min-height: 610px;
+    }
+    .grid-bento {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+      gap: 16px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+
+    @media (max-width: 1024px) {
+      .grid-split { grid-template-columns: 1fr; }
+      .grid-bento { grid-template-columns: 1fr; }
+      .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .page-wrap { padding: 12px; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    /* Sliders */
+    input[type="range"].ui-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      display: block;
+    }
+    input[type="range"].ui-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].ui-slider::-webkit-slider-thumb:hover { transform: scale(1.14); }
+    input[type="range"].slider-light { background: #E2E8F0; }
+    input[type="range"].slider-light::-webkit-slider-thumb { background: #2563EB; border: 2px solid #FFFFFF; box-shadow: 0 1px 4px rgba(37,99,235,0.4); }
+    input[type="range"].slider-dark { background: #26324A; }
+    input[type="range"].slider-dark::-webkit-slider-thumb { background: #38BDF8; border: 2px solid #0B101B; box-shadow: 0 0 0 3px rgba(56,189,248,0.22); }
+    input[type="range"].slider-warm { background: #E5DDD0; }
+    input[type="range"].slider-warm::-webkit-slider-thumb { background: #1F4E5F; border: 2px solid #FAF8F5; box-shadow: 0 1px 4px rgba(31,78,95,0.35); }
+    input[type="range"].slider-fluent { background: #DCE3EC; }
+    input[type="range"].slider-fluent::-webkit-slider-thumb { background: #0F6CBD; border: 3px solid #FFFFFF; box-shadow: 0 1px 5px rgba(15,108,189,0.35); }
+
+    /* Numeric inputs */
+    .num-input {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .num-input:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 320px;
+      overflow-y: auto;
+      border-radius: 12px;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.data-table thead th {
+      position: sticky;
+      top: 0;
+      padding: 10px 12px;
+      font-weight: 600;
+      z-index: 2;
+    }
+    table.data-table tbody td {
+      padding: 9px 12px;
+      font-weight: 500;
+    }
+
+    /* Scrollbar */
+    .soft-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .soft-scroll::-webkit-scrollbar-track { background: transparent; }
+    .soft-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.38); border-radius: 999px; }
+
+    /* Chart tooltip */
+    .chart-wrap { position: relative; width: 100%; user-select: none; }
+    .chart-svg { width: 100%; height: auto; display: block; }
+    .chart-tooltip {
+      display: none;
+      position: absolute;
+      top: 8px;
+      z-index: 20;
+      pointer-events: none;
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 12px;
+      min-width: 196px;
+      box-shadow: 0 10px 28px rgba(15,23,42,0.18);
+      backdrop-filter: blur(8px);
+    }
+    .chart-tooltip.show { display: block; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      width: 100%;
+      max-width: 680px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      border: 1px solid transparent;
+    }
+    body.theme-minimal .modal-panel,
+    body.theme-fluent  .modal-panel { background: #FFFFFF; border-color: #DCE3EE; color: #0F172A; }
+    body.theme-warm    .modal-panel { background: #FFFDF9; border-color: #E2DBD0; color: #1E292B; }
+    body.theme-dark    .modal-panel { background: #101727; border-color: #26334D; color: #F1F5F9; }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(148,163,184,0.22);
+    }
+    .modal-body {
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    @media (max-width: 600px) {
+      .modal-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Utility layout helpers */
+    .flex { display: flex; }
+    .flex-col { display: flex; flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 13px; }
+    .text-base { font-size: 15px; }
+    .text-xl { font-size: 21px; }
+    .text-2xl { font-size: 24px; }
+    .font-med { font-weight: 500; }
+    .font-semi { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .w-full { width: 100%; }
+    .pointer { cursor: pointer; }
+  </style>
+</head>
+<body class="theme-minimal">
+  <div class="page-wrap">
+    <!-- Top Style Switcher & Global Actions -->
+    <header class="top-bar">
+      <div id="styleTabs" class="style-tabs"></div>
+      <div class="toolbar-actions">
+        <button id="btnReset" class="btn btn-ghost">恢复默认参数</button>
+        <button id="btnModal" class="btn btn-primary">编辑全部 15 项明细</button>
+      </div>
+    </header>
+
+    <!-- China Average Policy Bar: 五险一金增长 + 公积金抵扣房贷 + 利率优惠 -->
+    <section id="policyBar" class="policy-bar"></section>
+
+    <!-- Main Interactive App Stage -->
+    <main id="appStage"></main>
+
+    <!-- Subtle Footer -->
+    <footer id="pageFooter" class="flex flex-wrap items-center justify-between gap-2 text-xs" style="opacity:0.72; padding:0 4px;">
+      <span>提示：所有修改会自动保存在当前浏览器本地；鼠标移入折线图可查看任意年份精准对比。</span>
+      <span id="footerNote">额外薪数按当年底薪计奖 · 月供自首月扣至到期 · 不含存款利息</span>
+    </footer>
+  </div>
+
+  <!-- Modal: All 15 Original Fields -->
+  <div id="fieldsModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <div class="text-sm font-semi">全部 15 项工资、补贴与扣缴参数</div>
+          <div class="text-xs" style="opacity:0.68; margin-top:2px;">金额单位均为元/月（年薪数、展示年数、奖金税率除外），修改实时生效</div>
+        </div>
+        <button id="btnCloseModal" class="btn btn-primary">完成</button>
+      </div>
+      <div id="modalFieldsGrid" class="modal-body soft-scroll"></div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // 1. State & LocalStorage Persistence (exact defaults from salary_compare.py)
+    // =====================================================================
+    const STORAGE_KEY = "salary_compare_web_v1";
+    const DEFAULT_STATE = {
+      base: 9000,
+      growth: 500,
+      talent: 1100,
+      phone: 60,
+      meal: 330,
+      pension: 720,
+      medical: 180,
+      unemployment: 45,
+      fund: 450,
+      tax: 199.5,
+      fund_both: 900,
+      bonus_rate: 3,
+      pay_count: 14,
+      living: 3000,
+      years: 30,
+      houseEnabled: true,
+      housePay: 4000,
+      houseTerm: 360,
+      carEnabled: true,
+      carPay: 2500,
+      carTerm: 60,
+      visible: { "无贷款": true, "仅房贷": true, "仅车贷": true, "房贷＋车贷": true },
+      activeStyle: "minimal",
+      minimalShowDetail: false,
+      minimalViewTab: "chart",
+      darkShowTable: false,
+      warmShowTable: false,
+      fluentInputTab: "salary",
+      fluentScrubYear: 15,
+      chartScale: "linear",   // "linear" | "sqrt" | "diff"
+      zoomRange: "all",       // "all" | "first10" | "first15" | "secondHalf"
+      // China averaged social security & provident fund mortgage rules
+      ssGrowthEnabled: true,
+      ssGrowthRate: 3.5,      // %/year (China urban wage & social-security base average)
+      gjjOffsetMortgage: true,
+      gjjDiscountEnabled: true,
+      gjjDiscountRate: 6.5,   // % monthly payment saving (2.60% GJJ vs 3.125% avg commercial, 30yr)
+      talentYears: 3,         // 人才补贴有效年数（默认3年，0表示长期不限）
+      commuteMode: "shuttle", // "shuttle" | "bike" | "ebike" | "transit" | "ev" | "gas"
+      commuteCost: 0,         // 元/月
+    };
+
+    const COMMUTE_MODES = [
+      { id: "shuttle", label: "有公司班车", cost: 0,    desc: "免费班车（若收费可手改）" },
+      { id: "bike",    label: "自行车",     cost: 30,   desc: "维护/单车月卡约¥30" },
+      { id: "ebike",   label: "电动车",     cost: 100,  desc: "充电¥40 + 电池保养¥60" },
+      { id: "transit", label: "地铁公交",   cost: 250,  desc: "22工作日往返均摊约¥250" },
+      { id: "ev",      label: "开电车",     cost: 1050, desc: "电¥200 + 险¥350 + 停¥350 + 养¥150（不含车贷）" },
+      { id: "gas",     label: "开油车",     cost: 1550, desc: "油¥675 + 险¥300 + 停¥350 + 养¥225（不含车贷）" },
+    ];
+    let hoveredSeries = null;
+
+    function loadState() {
+      const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          Object.assign(base, saved);
+          if (saved.visible) base.visible = Object.assign({}, DEFAULT_STATE.visible, saved.visible);
+        }
+      } catch (e) {}
+      return base;
+    }
+
+    const state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    const ALL_FIELD_META = [
+      ["base", "月底薪（元）", 100],
+      ["growth", "底薪年增额（元）", 100],
+      ["pay_count", "年薪数（薪）", 0.5],
+      ["living", "月生活费（元）", 100],
+      ["commuteCost", "月交通通勤费（元）", 50],
+      ["years", "展示年数（1~30）", 1],
+      ["bonus_rate", "奖金税率（%）", 0.5],
+      ["talent", "人才补贴（元/月）", 50],
+      ["talentYears", "人才补贴年限（0=长期）", 1],
+      ["phone", "话费补贴（元）", 10],
+      ["meal", "餐补（元）", 10],
+      ["pension", "养老保险（元）", 10],
+      ["medical", "医疗保险（元）", 10],
+      ["unemployment", "失业保险（元）", 5],
+      ["fund", "个人公积金（元）", 50],
+      ["fund_both", "双边公积金（元）", 50],
+      ["tax", "月个税（元）", 10],
+    ];
+
+    const SLIDER_FMT = {
+      base: v => "¥" + fmtYuan(v),
+      growth: v => "+¥" + fmtYuan(v) + "/年",
+      living: v => "¥" + fmtYuan(v),
+      years: v => v + " 年",
+      pay_count: v => v + " 薪",
+      bonus_rate: v => v + "%",
+      housePay: v => "¥" + fmtYuan(v),
+      carPay: v => "¥" + fmtYuan(v),
+    };
+
+    const STYLES = [
+      { id: "minimal", label: "方案一 · 清透极简", dot: "#2563EB" },
+      { id: "dark",    label: "方案二 · 深邃暗夜", dot: "#38BDF8" },
+      { id: "warm",    label: "方案三 · 暖感卡片", dot: "#C85A32" },
+      { id: "fluent",  label: "方案四 · 现代桌面", dot: "#0F6CBD" },
+    ];
+
+    const SCENARIO_DEF = [
+      { key: "无贷款", req: [] },
+      { key: "仅房贷", req: ["house"] },
+      { key: "仅车贷", req: ["car"] },
+      { key: "房贷＋车贷", req: ["house", "car"] },
+    ];
+
+    const PALETTES = {
+      minimal: { "无贷款": "#2563EB", "仅房贷": "#D97706", "仅车贷": "#059669", "房贷＋车贷": "#7C3AED" },
+      dark:    { "无贷款": "#38BDF8", "仅房贷": "#F59E0B", "仅车贷": "#34D399", "房贷＋车贷": "#A78BFA" },
+      warm:    { "无贷款": "#1F4E5F", "仅房贷": "#C85A32", "仅车贷": "#2E7D5B", "房贷＋车贷": "#7D4E7B" },
+      fluent:  { "无贷款": "#0F6CBD", "仅房贷": "#C45B1A", "仅车贷": "#0E7A6D", "房贷＋车贷": "#744DA9" },
+    };
+
+    const PKG_KEYS = ["税前总包", "税前现金", "税后含公积金", "税后纯现金"];
+    const PKG_PALETTES = {
+      minimal: { "税前总包": "#2563EB", "税前现金": "#059669", "税后含公积金": "#D97706", "税后纯现金": "#7C3AED" },
+      dark:    { "税前总包": "#38BDF8", "税前现金": "#34D399", "税后含公积金": "#F59E0B", "税后纯现金": "#A78BFA" },
+      warm:    { "税前总包": "#1F4E5F", "税前现金": "#2E7D5B", "税后含公积金": "#C85A32", "税后纯现金": "#7D4E7B" },
+      fluent:  { "税前总包": "#0F6CBD", "税前现金": "#0E7A6D", "税后含公积金": "#C45B1A", "税后纯现金": "#744DA9" },
+    };
+
+    // =====================================================================
+    // 2. Calculation Engine (with China-averaged 五险一金 growth & GJJ offset)
+    // =====================================================================
+    function projectData() {
+      const years = Math.max(1, Math.min(30, Math.round(Number(state.years) || 30)));
+      const payCount = Math.max(12, Number(state.pay_count) || 12);
+      const bonusRate = Math.max(0, Math.min(100, Number(state.bonus_rate) || 0));
+      const fixedExtra = Number(state.phone) + Number(state.meal);
+      const talentAmt = Math.max(0, Number(state.talent) || 0);
+      const talentLimit = Math.max(0, Math.round(Number(state.talentYears) || 0));
+      const commuteMonthly = Math.max(0, Number(state.commuteCost) || 0);
+      const ssPersonal0 = Number(state.pension) + Number(state.medical) + Number(state.unemployment) + Number(state.fund);
+      const tax0 = Number(state.tax);
+      const fundBoth0 = Number(state.fund_both);
+
+      const ssRate = state.ssGrowthEnabled ? Math.max(0, Math.min(20, Number(state.ssGrowthRate) || 0)) / 100 : 0;
+      const gjjDisc = state.gjjDiscountEnabled ? Math.max(0, Math.min(50, Number(state.gjjDiscountRate) || 0)) / 100 : 0;
+
+      const housePayRaw = Math.max(0, Number(state.housePay) || 0);
+      const houseTerm = Math.max(0, Math.round(Number(state.houseTerm) || 0));
+      const carPay = Math.max(0, Number(state.carPay) || 0);
+      const carTerm = Math.max(0, Math.round(Number(state.carTerm) || 0));
+
+      const effHousePay = housePayRaw * (1 - gjjDisc);
+      const monthlyRateSaved = housePayRaw - effHousePay;
+
+      const activeLoans = {};
+      if (state.houseEnabled) activeLoans.house = [effHousePay, houseTerm];
+      if (state.carEnabled)   activeLoans.car   = [carPay, carTerm];
+
+      const availableScenarios = SCENARIO_DEF.filter(s => s.req.every(k => k in activeLoans)).map(s => s.key);
+      const balances = {};
+      availableScenarios.forEach(name => { balances[name] = [0]; });
+
+      let beforeLoans = 0;
+      let cumHouseCash = 0;
+      let cumCarCash = 0;
+      let cumGjjOffset = 0;
+      let cumGjjInflow = 0;
+      let cumRateSaved = 0;
+
+      const firstYear = {
+        totalPkg: 0, gross: 0, net: 0, withFund: 0,
+        deductAnnual: 12 * (ssPersonal0 + tax0),
+        cashHouseMonthly: 0, offsetMonthly: 0, effHousePay, monthlyRateSaved
+      };
+      const yearlyBase = [Number(state.base)];
+      const yearlyNet = [0];
+      const yearlyPkg = [0];
+      const yearlyFundBoth = [fundBoth0];
+      const yearlyCashHouseMonthly = [0];
+      const yearlyOffsetMonthly = [0];
+
+      const annualPkg = { "税前总包": [0], "税前现金": [0], "税后含公积金": [0], "税后纯现金": [0] };
+      const cumPkg = { "税前总包": [0], "税前现金": [0], "税后含公积金": [0], "税后纯现金": [0] };
+      let cPkg = 0, cGross = 0, cAfterGjj = 0, cNet = 0;
+
+      for (let y = 1; y <= years; y++) {
+        const g = Math.pow(1 + ssRate, y - 1);
+        const base = Number(state.base) + (y - 1) * Number(state.growth);
+        const talentActive = (talentLimit === 0 || y <= talentLimit) ? talentAmt : 0;
+        const extra = talentActive + fixedExtra;
+        const ssPersonal = ssPersonal0 * g;
+        const fundPersonal = Number(state.fund) * g;
+        const fundBoth = fundBoth0 * g;
+        const companyFund = Math.max(0, fundBoth - fundPersonal);
+        const deductions = ssPersonal + tax0;
+        const gross = base * payCount + 12 * extra;
+        const totalPkg = gross + 12 * companyFund;
+        const bonus = base * (payCount - 12) * (1 - bonusRate / 100);
+        const net = 12 * (base + extra - deductions) + bonus;
+        const afterGjj = net + 12 * fundBoth;
+
+        const hm = state.houseEnabled ? Math.max(0, Math.min(12, houseTerm - 12 * (y - 1))) : 0;
+        const cm = state.carEnabled ? Math.max(0, Math.min(12, carTerm - 12 * (y - 1))) : 0;
+
+        const offsetM = (state.houseEnabled && state.gjjOffsetMortgage && hm > 0) ? Math.min(effHousePay, fundBoth) : 0;
+        const cashHouseM = (state.houseEnabled && hm > 0) ? Math.max(0, effHousePay - offsetM) : 0;
+
+        yearlyBase.push(base);
+        yearlyNet.push(net);
+        yearlyPkg.push(totalPkg);
+        yearlyFundBoth.push(fundBoth);
+        yearlyCashHouseMonthly.push(cashHouseM);
+        yearlyOffsetMonthly.push(offsetM);
+
+        annualPkg["税前总包"].push(totalPkg);
+        annualPkg["税前现金"].push(gross);
+        annualPkg["税后含公积金"].push(afterGjj);
+        annualPkg["税后纯现金"].push(net);
+
+        cPkg += totalPkg; cGross += gross; cAfterGjj += afterGjj; cNet += net;
+        cumPkg["税前总包"].push(cPkg);
+        cumPkg["税前现金"].push(cGross);
+        cumPkg["税后含公积金"].push(cAfterGjj);
+        cumPkg["税后纯现金"].push(cNet);
+
+        if (y === 1) {
+          firstYear.totalPkg = totalPkg;
+          firstYear.gross = gross;
+          firstYear.net = net;
+          firstYear.withFund = afterGjj;
+          firstYear.cashHouseMonthly = cashHouseM;
+          firstYear.offsetMonthly = offsetM;
+        }
+
+        beforeLoans += net - 12 * (Number(state.living) + commuteMonthly);
+        cumHouseCash += hm * cashHouseM;
+        cumCarCash += cm * carPay;
+        cumGjjOffset += hm * offsetM;
+        cumGjjInflow += 12 * fundBoth;
+        cumRateSaved += hm * monthlyRateSaved;
+
+        const paid = { house: cumHouseCash, car: cumCarCash };
+        availableScenarios.forEach(name => {
+          const req = SCENARIO_DEF.find(s => s.key === name).req;
+          const totalPaid = req.reduce((acc, k) => acc + paid[k], 0);
+          balances[name].push(beforeLoans - totalPaid);
+        });
+      }
+
+      const nodes = [];
+      for (let y = 0; y < years; y += 3) nodes.push(y);
+      nodes.push(years);
+
+      const selected = availableScenarios.filter(name => state.visible[name]);
+      const carPayoffYear = state.carEnabled && state.carTerm > 0 ? Math.ceil(state.carTerm / 12) : null;
+      const talentExpireYear = talentAmt > 0 && talentLimit > 0 ? talentLimit : null;
+      const cumCommute = years * 12 * commuteMonthly;
+
+      return {
+        years, payCount, firstYear, balances, annualPkg, cumPkg, nodes, availableScenarios, selected,
+        yearlyBase, yearlyNet, yearlyPkg, yearlyFundBoth, yearlyCashHouseMonthly, yearlyOffsetMonthly,
+        carPayoffYear, talentExpireYear, effHousePay, monthlyRateSaved, cumGjjOffset, cumGjjInflow, cumRateSaved, cumHouseCash,
+        commuteMonthly, cumCommute
+      };
+    }
+
+    function fmtWan(yuan, dec = 1) {
+      if (dec === 2) {
+        const val = Math.round(yuan / 100) / 100;
+        return (Object.is(val, -0) ? 0 : val).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      const sign = yuan < 0 ? -1 : 1;
+      const thousands = Math.floor(Math.abs(yuan) / 1000 + 0.5) * sign;
+      const val = thousands === 0 ? 0 : thousands / 10;
+      return val.toLocaleString("zh-CN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    }
+    function fmtYuan(yuan, dec = 0) {
+      return Number(yuan).toLocaleString("zh-CN", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    // =====================================================================
+    // 3. Interactive Hoverable SVG Line Chart (Enhanced Y-Axis & Separation)
+    // =====================================================================
+    const SERIES_DASH = {
+      "无贷款": "",
+      "仅房贷": "",
+      "仅车贷": "8 5",
+      "房贷＋车贷": "8 5",
+      "税前总包": "",
+      "税前现金": "8 5",
+      "税后含公积金": "",
+      "税后纯现金": "8 5",
+    };
+
+    function getZoomWindow(years) {
+      if (state.zoomRange === "first10") return [0, Math.min(10, years)];
+      if (state.zoomRange === "first15") return [0, Math.min(15, years)];
+      if (state.zoomRange === "secondHalf") {
+        const mid = Math.max(1, Math.floor(years / 2));
+        return [mid < years ? mid : 0, years];
+      }
+      return [0, years];
+    }
+
+    function renderChartControlsBar(data, t) {
+      const mid = Math.max(1, Math.floor(data.years / 2));
+      const scales = [
+        ["linear", "结余（线性）"],
+        ["sqrt", "结余（拉伸）"],
+        ["diff", "贷款差额"],
+        ["pkgAnnual", "年度总包"],
+        ["pkgCum", "累计总包"],
+      ];
+      const ranges = [
+        ["all", `全部 0~${data.years}年`],
+        ...(data.years > 10 ? [["first10", "前 10 年"]] : []),
+        ...(data.years > 15 ? [["first15", "前 15 年"]] : []),
+        ...(data.years >= 8 ? [["secondHalf", `后半段 ${mid}~${data.years}年`]] : []),
+      ];
+      const pillBtn = (attr, id, label, active) => `
+        <button ${attr}="${id}" class="pointer"
+          style="padding:4px 10px;border-radius:7px;font-size:12px;font-weight:${active ? 600 : 500};transition:all 0.14s;
+          background:${active ? t.activeBg : 'transparent'};color:${active ? t.activeText : t.muted};
+          box-shadow:${active ? t.activeShadow : 'none'};">${label}</button>
+      `;
+      return `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+          <div style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;padding:3px;border-radius:9px;background:${t.groupBg};border:1px solid ${t.groupBorder};">
+            <span style="font-size:12px;color:${t.muted};padding:0 6px;">视图：</span>
+            ${scales.map(([id, lbl]) => pillBtn("data-chart-scale", id, lbl, state.chartScale === id)).join("")}
+          </div>
+          <div style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;padding:3px;border-radius:9px;background:${t.groupBg};border:1px solid ${t.groupBorder};">
+            <span style="font-size:12px;color:${t.muted};padding:0 6px;">区间：</span>
+            ${ranges.map(([id, lbl]) => pillBtn("data-zoom-range", id, lbl, state.zoomRange === id)).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindChartControls(container) {
+      container.querySelectorAll("button[data-chart-scale]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.chartScale = btn.dataset.chartScale;
+          saveState();
+          updateActiveDynamic();
+        });
+      });
+      container.querySelectorAll("button[data-zoom-range]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.zoomRange = btn.dataset.zoomRange;
+          saveState();
+          updateActiveDynamic();
+        });
+      });
+    }
+
+    function applySeriesSpotlight(svg) {
+      if (!svg) return;
+      svg.querySelectorAll("[data-series-group]").forEach(g => {
+        const name = g.getAttribute("data-series-group");
+        const isFocus = hoveredSeries && name === hoveredSeries;
+        const isDim = hoveredSeries && name !== hoveredSeries;
+        g.style.opacity = isDim ? "0.2" : "1";
+        const line = g.querySelector("polyline");
+        if (line) line.setAttribute("stroke-width", isFocus ? "3.4" : (SERIES_DASH[name] ? "2.3" : "2.6"));
+      });
+    }
+
+    function buildInteractiveChart(containerEl, data, cfg) {
+      const { years, balances, annualPkg, cumPkg, selected, carPayoffYear } = data;
+      const mode = state.chartScale || "linear";
+      const isDiff = mode === "diff";
+      const isSqrt = mode === "sqrt";
+      const isPkgAnnual = mode === "pkgAnnual";
+      const isPkgCum = mode === "pkgCum";
+      const isPkg = isPkgAnnual || isPkgCum;
+
+      const activeNames = isPkg ? PKG_KEYS : selected;
+      const pal = isPkg ? (PKG_PALETTES[cfg.id] || PKG_PALETTES.minimal) : cfg.palette;
+
+      if (!activeNames.length) {
+        containerEl.innerHTML = `<div style="min-height:300px;display:flex;align-items:center;justify-content:center;font-size:13px;color:${cfg.muted};">请勾选至少一种情景以查看累计现金结余</div>`;
+        return;
+      }
+
+      let [startY, endY] = getZoomWindow(years);
+      if (isPkgAnnual) startY = Math.max(1, startY);
+      if (endY <= startY) startY = Math.max(isPkgAnnual ? 1 : 0, endY - 1);
+      const spanY = Math.max(1, endY - startY);
+
+      const valWan = (name, yr) => {
+        if (isPkgAnnual) return annualPkg[name][yr] / 10000;
+        if (isPkgCum) return cumPkg[name][yr] / 10000;
+        if (isDiff) {
+          const base = balances["无贷款"] ? balances["无贷款"][yr] : 0;
+          return (balances[name][yr] - base) / 10000;
+        }
+        return balances[name][yr] / 10000;
+      };
+
+      const W = 880, H = cfg.height || 415;
+      const padL = 62, padR = 166, padT = 26, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      const allVals = [];
+      activeNames.forEach(name => {
+        for (let y = startY; y <= endY; y++) allVals.push(valWan(name, y));
+      });
+      let rawMin = Math.min(...allVals);
+      let rawMax = Math.max(...allVals);
+      if (isDiff) {
+        rawMax = Math.max(0, rawMax);
+        rawMin = Math.min(-5, rawMin);
+      } else if (isPkgAnnual) {
+        const pad = Math.max(2, (rawMax - rawMin) * 0.08);
+        rawMin = Math.max(0, rawMin - pad);
+        rawMax = rawMax + pad;
+      } else if (startY === 0) {
+        rawMin = Math.min(0, rawMin);
+        rawMax = Math.max(10, rawMax);
+      } else {
+        const pad = Math.max(5, (rawMax - rawMin) * 0.06);
+        rawMin = Math.max(0, rawMin - pad);
+        rawMax = rawMax + pad;
+      }
+
+      // Compute fine, readable Y-axis ticks adapted to chart height
+      const range = Math.max(1, rawMax - rawMin);
+      const targetIntervals = Math.max(5, Math.floor(plotH / 30));
+      const rough = range / targetIntervals;
+      const mag = Math.pow(10, Math.floor(Math.log10(rough)));
+      const step = [1, 2, 2.5, 5, 10].find(n => n * mag >= rough) * mag;
+      const low = Math.floor(rawMin / step) * step;
+      const high = Math.max(low + step, Math.ceil(rawMax / step) * step);
+
+      const mapYVal = v => isSqrt ? (Math.sign(v) * Math.sqrt(Math.abs(v))) : v;
+      const lowM = mapYVal(low);
+      const highM = Math.max(lowM + 1e-6, mapYVal(high));
+
+      const xOf = y => padL + (plotW * (y - startY)) / spanY;
+      const yOf = v => padT + plotH - ((mapYVal(v) - lowM) / (highM - lowM)) * plotH;
+
+      // Build clean Y ticks
+      let ticks = [];
+      if (isSqrt) {
+        const candidates = [-1000, -500, -300, -200, -150, -100, -50, -25, -10, 0, 10, 25, 50, 100, 150, 200, 300, 400, 500, 600, 800, 1000, 1500, 2000, 3000, 5000];
+        const filtered = candidates.filter(v => v >= low - 1e-6 && v <= high + 1e-6);
+        if (!filtered.some(v => Math.abs(v - high) < 1e-6)) filtered.push(high);
+        if (!filtered.some(v => Math.abs(v - low) < 1e-6)) filtered.unshift(low);
+        let lastPx = Infinity;
+        filtered.forEach(v => {
+          const py = yOf(v);
+          if (Math.abs(py - lastPx) >= 22 || v === 0) {
+            ticks.push(v);
+            lastPx = py;
+          } else if (Math.abs(v - high) < 1e-6 && ticks.length > 1) {
+            ticks[ticks.length - 1] = v;
+            lastPx = py;
+          }
+        });
+      } else {
+        for (let v = low; v <= high + 1e-6; v += step) ticks.push(Math.round(v * 100) / 100);
+      }
+
+      // X ticks
+      const xStep = spanY <= 10 ? 1 : (spanY <= 18 ? 2 : 3);
+      const xTicks = [];
+      for (let y = startY; y < endY; y += xStep) xTicks.push(y);
+      if (xTicks[xTicks.length - 1] !== endY) {
+        if (endY - xTicks[xTicks.length - 1] < xStep * 0.45 && xTicks.length > 1) xTicks.pop();
+        xTicks.push(endY);
+      }
+
+      // Right-side anti-overlap labels with generous 24px gap
+      const endMeta = activeNames.map(name => ({
+        name,
+        valW: valWan(name, endY),
+        rawY: yOf(valWan(name, endY)),
+        color: pal[name],
+      })).sort((a, b) => a.rawY - b.rawY);
+
+      const minGap = 24;
+      let prev = padT - minGap;
+      endMeta.forEach(item => { item.y = prev = Math.max(item.rawY, prev + minGap); });
+      let lim = padT + plotH;
+      for (let i = endMeta.length - 1; i >= 0; i--) {
+        endMeta[i].y = Math.min(endMeta[i].y, lim);
+        lim = endMeta[i].y - minGap;
+      }
+
+      const topSeries = activeNames[0];
+      const gradId = "areaGrad_" + cfg.id;
+
+      const svgParts = [];
+      svgParts.push(`<defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${pal[topSeries]}" stop-opacity="${cfg.areaOpacity}" />
+          <stop offset="100%" stop-color="${pal[topSeries]}" stop-opacity="0" />
+        </linearGradient>
+      </defs>`);
+
+      const scaleTag = isPkgAnnual
+        ? "纵轴：当年总包收入（万元/年，不扣生活费与贷款）"
+        : (isPkgCum
+            ? "纵轴：累计总包收入（万元，不扣生活费与贷款）"
+            : (isDiff
+                ? "纵轴：较无贷款差额（万元）"
+                : (isSqrt
+                    ? "纵轴：平方根拉伸（万元，放大前期差距）"
+                    : (startY > 0 ? `纵轴：第 ${startY}~${endY} 年自动缩放（万元）` : "纵轴：累计现金结余（万元）"))));
+      svgParts.push(`<text x="${padL}" y="14" font-size="12" fill="${cfg.muted}">${scaleTag}</text>`);
+
+      // Horizontal grid lines & Y axis labels
+      ticks.forEach(t => {
+        const y = yOf(t);
+        const isZero = Math.abs(t) < 1e-6;
+        svgParts.push(`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + plotW}" y2="${y.toFixed(1)}" stroke="${isZero ? cfg.zeroLine : cfg.grid}" stroke-width="${isZero ? 1.3 : 1}" ${isZero ? "" : 'stroke-dasharray="3 4"'} />`);
+        const lbl = isDiff && t > 0 ? `+${t}` : `${t}`;
+        svgParts.push(`<text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="${cfg.axis}" class="num">${lbl}</text>`);
+      });
+
+      // X axis labels
+      xTicks.forEach(yr => {
+        svgParts.push(`<text x="${xOf(yr).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="${cfg.axis}" class="num">${yr}年</text>`);
+      });
+
+      // Milestone vertical marker for car payoff (only in cash balance / diff modes)
+      if (!isPkg && cfg.showMilestones && carPayoffYear && carPayoffYear > startY && carPayoffYear < endY) {
+        const mx = xOf(carPayoffYear);
+        svgParts.push(`<line x1="${mx.toFixed(1)}" y1="${padT}" x2="${mx.toFixed(1)}" y2="${padT + plotH}" stroke="${cfg.milestone}" stroke-width="1" stroke-dasharray="4 4" />`);
+        svgParts.push(`<rect x="${(mx - 48).toFixed(1)}" y="${padT + 2}" width="96" height="20" rx="10" fill="${cfg.milestoneBg}" />`);
+        svgParts.push(`<text x="${mx.toFixed(1)}" y="${padT + 16}" text-anchor="middle" font-size="12" fill="${cfg.milestoneText}">第${carPayoffYear}年车贷清</text>`);
+      }
+
+      // Highlighted scrubbed year vertical bar (Fluent style)
+      if (typeof cfg.highlightYear === "number" && cfg.highlightYear >= startY && cfg.highlightYear <= endY) {
+        const hx = xOf(cfg.highlightYear);
+        svgParts.push(`<line x1="${hx.toFixed(1)}" y1="${padT}" x2="${hx.toFixed(1)}" y2="${padT + plotH}" stroke="${cfg.accent}" stroke-width="1.6" stroke-opacity="0.52" />`);
+      }
+
+      // Soft area fill under top series (only in non-diff mode)
+      if (!isDiff) {
+        const baseY = yOf(isPkgAnnual ? low : Math.max(low, 0));
+        const areaPts = [];
+        for (let y = startY; y <= endY; y++) areaPts.push(`${xOf(y).toFixed(1)},${yOf(valWan(topSeries, y)).toFixed(1)}`);
+        areaPts.push(`${xOf(endY).toFixed(1)},${baseY.toFixed(1)}`);
+        areaPts.push(`${xOf(startY).toFixed(1)},${baseY.toFixed(1)}`);
+        svgParts.push(`<polygon points="${areaPts.join(" ")}" fill="url(#${gradId})" />`);
+      }
+
+      // Series curves
+      activeNames.forEach(name => {
+        const color = pal[name];
+        const dash = SERIES_DASH[name];
+        const pts = [];
+        for (let y = startY; y <= endY; y++) pts.push(`${xOf(y).toFixed(1)},${yOf(valWan(name, y)).toFixed(1)}`);
+        const ex = xOf(endY).toFixed(1);
+        const ey = yOf(valWan(name, endY)).toFixed(1);
+        svgParts.push(`<g data-series-group="${name}" style="transition:opacity 0.15s;">
+          <polyline fill="none" stroke="${color}" stroke-width="${dash ? 2.3 : 2.6}" ${dash ? `stroke-dasharray="${dash}"` : ""} stroke-linejoin="round" stroke-linecap="round" points="${pts.join(" ")}" />
+          <circle cx="${ex}" cy="${ey}" r="4" fill="${cfg.nodeFill}" stroke="${color}" stroke-width="2.2" />
+        </g>`);
+      });
+
+      // Right-side end labels
+      endMeta.forEach(item => {
+        const x1 = padL + plotW + 5;
+        const xMid = padL + plotW + 13;
+        const x2 = padL + plotW + 20;
+        const valStr = isDiff
+          ? (Math.abs(item.valW) < 0.05 ? "基准 0" : `${fmtWan(item.valW * 10000)}万`)
+          : (isPkgAnnual ? `${fmtWan(item.valW * 10000, 2)}万` : `${fmtWan(item.valW * 10000)}万`);
+        const dash = SERIES_DASH[item.name];
+        svgParts.push(`<g data-series-group="${item.name}" style="transition:opacity 0.15s;">
+          <polyline fill="none" stroke="${item.color}" stroke-width="1.2" opacity="0.7" points="${x1},${item.rawY.toFixed(1)} ${xMid},${item.y.toFixed(1)} ${x2},${item.y.toFixed(1)}" />
+          <line x1="${x2 + 2}" y1="${item.y.toFixed(1)}" x2="${x2 + 16}" y2="${item.y.toFixed(1)}" stroke="${item.color}" stroke-width="2.2" ${dash ? 'stroke-dasharray="4 3"' : ""} />
+          <text x="${x2 + 20}" y="${(item.y + 4).toFixed(1)}" font-size="12" font-weight="600" fill="${item.color}" class="num">${item.name} ${valStr}</text>
+        </g>`);
+      });
+
+      svgParts.push(`<g class="hover-layer" style="display:none">
+        <line class="hover-line" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="${cfg.crosshair}" stroke-width="1.2" stroke-dasharray="3 3" />
+        ${activeNames.map((name, idx) => `<circle class="hover-dot-${idx}" cx="0" cy="0" r="5" fill="${pal[name]}" stroke="${cfg.nodeFill}" stroke-width="2" />`).join("")}
+      </g>`);
+      svgParts.push(`<rect class="hit-area" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair" />`);
+
+      containerEl.innerHTML = `
+        <div class="chart-wrap">
+          <svg viewBox="0 0 ${W} ${H}" class="chart-svg" preserveAspectRatio="xMidYMid meet">
+            ${svgParts.join("")}
+          </svg>
+          <div class="chart-tooltip" style="background:${cfg.tipBg}; border:1px solid ${cfg.tipBorder}; color:${cfg.tipText};"></div>
+        </div>
+      `;
+
+      const svg = containerEl.querySelector("svg");
+      applySeriesSpotlight(svg);
+
+      const hit = containerEl.querySelector(".hit-area");
+      const hoverLayer = containerEl.querySelector(".hover-layer");
+      const hoverLine = containerEl.querySelector(".hover-line");
+      const tooltip = containerEl.querySelector(".chart-tooltip");
+
+      hit.addEventListener("mousemove", e => {
+        const rect = svg.getBoundingClientRect();
+        const svgX = ((e.clientX - rect.left) / rect.width) * W;
+        const ratio = Math.max(0, Math.min(1, (svgX - padL) / plotW));
+        const yr = Math.round(startY + ratio * spanY);
+        const cx = xOf(yr);
+
+        hoverLayer.style.display = "block";
+        hoverLine.setAttribute("x1", cx);
+        hoverLine.setAttribute("x2", cx);
+
+        const baseNoLoan = balances["无贷款"] ? balances["无贷款"][yr] : null;
+        const rows = activeNames.map((name, idx) => {
+          const plotV = valWan(name, yr);
+          const dot = hoverLayer.querySelector(".hover-dot-" + idx);
+          if (dot) { dot.setAttribute("cx", cx); dot.setAttribute("cy", yOf(plotV)); }
+          let rightText = "";
+          if (isPkgAnnual) {
+            rightText = `${fmtWan(annualPkg[name][yr], 2)} 万/年`;
+          } else if (isPkgCum) {
+            rightText = `${fmtWan(cumPkg[name][yr])} 万`;
+          } else {
+            const bal = balances[name][yr];
+            const diff = baseNoLoan !== null && name !== "无贷款" ? bal - baseNoLoan : null;
+            rightText = isDiff
+              ? `${diff === null ? "0.0 万 (基准)" : `${fmtWan(diff)} 万`}<span class="num" style="margin-left:6px;opacity:0.68;">(结余 ${fmtWan(bal)}万)</span>`
+              : `${fmtWan(bal)} 万${diff !== null ? `<span class="num" style="margin-left:6px;opacity:0.7;">(${fmtWan(diff)}万)</span>` : ""}`;
+          }
+          return `<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:2.5px 0;">
+            <span style="display:flex;align-items:center;gap:6px;">
+              <span style="display:inline-block;width:12px;height:0;border-top:2.5px ${SERIES_DASH[name] ? 'dashed' : 'solid'} ${pal[name]};"></span>
+              <span>${name}</span>
+            </span>
+            <span class="num" style="font-weight:600;">${rightText}</span>
+          </div>`;
+        }).join("");
+
+        const talentTag = (data.talentExpireYear && yr > data.talentExpireYear) ? " · 人才补贴已到期" : "";
+        const titleLabel = isPkgAnnual ? `第 ${yr} 年（当年收入）` : `第 ${yr} 年末`;
+        const extraMeta = yr === 0
+          ? "起始节点"
+          : (isPkg
+              ? `底薪 ¥${fmtYuan(data.yearlyBase[yr])} · 双边公积金 ¥${fmtYuan(data.yearlyFundBoth[yr])}/月${talentTag}`
+              : `底薪 ¥${fmtYuan(data.yearlyBase[yr])} · 当年总包 ${fmtWan(data.yearlyPkg[yr], 2)}万 · 现金房贷 ${state.houseEnabled && data.yearlyCashHouseMonthly[yr] > 0 ? "¥" + fmtYuan(data.yearlyCashHouseMonthly[yr]) : "¥0"}${talentTag}`);
+
+        tooltip.innerHTML = `
+          <div style="padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid ${cfg.tipBorder};">
+            <div style="font-weight:600;">${titleLabel}</div>
+            <div class="num" style="opacity:0.72;margin-top:2px;">${extraMeta}</div>
+          </div>
+          ${rows}
+        `;
+        tooltip.classList.add("show");
+        const pct = (cx / W) * 100;
+        if (pct > 54) { tooltip.style.left = "auto"; tooltip.style.right = (100 - pct + 3) + "%"; }
+        else          { tooltip.style.right = "auto"; tooltip.style.left = (pct + 3) + "%"; }
+      });
+
+      hit.addEventListener("mouseleave", () => {
+        hoverLayer.style.display = "none";
+        tooltip.classList.remove("show");
+      });
+    }
+
+    // =====================================================================
+    // 4. Shared Component Helpers
+    // =====================================================================
+    function sliderRow(field, label, val, min, max, step, sliderCls, valColor, lblColor) {
+      return `
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;margin-bottom:5px;">
+            <span style="color:${lblColor};">${label}</span>
+            <span data-readout="${field}" class="num" style="font-weight:600;color:${valColor};">${SLIDER_FMT[field](val)}</span>
+          </div>
+          <input type="range" data-slider="${field}" min="${min}" max="${max}" step="${step}" value="${val}" class="ui-slider ${sliderCls}" />
+        </div>
+      `;
+    }
+
+    function loanCardLight(key, label, enabled, pay, term, color) {
+      return `
+        <div style="border-radius:12px;padding:12px;background:#FFFFFF;border:1px solid ${enabled ? color + '55' : '#E2E8F0'};opacity:${enabled ? 1 : 0.72};transition:all 0.15s;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:7px;">
+              <span style="width:9px;height:9px;border-radius:50%;background:${enabled ? color : '#CBD5E1'};display:inline-block;"></span>
+              <span style="font-size:12px;font-weight:600;color:#0F172A;">${label}</span>
+            </div>
+            <button data-toggle-loan="${key}" style="width:36px;height:20px;border-radius:999px;padding:2px;cursor:pointer;display:flex;align-items:center;background:${enabled ? color : '#CBD5E1'};justify-content:${enabled ? 'flex-end' : 'flex-start'};transition:all 0.15s;">
+              <span style="width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,0.2);display:block;"></span>
+            </button>
+          </div>
+          <div class="grid-2">
+            <label style="font-size:12px;display:block;">
+              <span style="display:block;margin-bottom:3px;color:#64748B;">月供（元）</span>
+              <input type="number" data-loan-pay="${key}" value="${pay}" ${enabled ? "" : "disabled"}
+                class="num-input num" style="border:1px solid #CBD5E1;background:#F8FAFC;color:#0F172A;" />
+            </label>
+            <label style="font-size:12px;display:block;">
+              <span style="display:block;margin-bottom:3px;color:#64748B;">剩余月数</span>
+              <input type="number" data-loan-term="${key}" value="${term}" ${enabled ? "" : "disabled"}
+                class="num-input num" style="border:1px solid #CBD5E1;background:#F8FAFC;color:#0F172A;" />
+            </label>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCleanTable(data, pal, t) {
+      const mode = state.chartScale || "linear";
+      const isPkgAnnual = mode === "pkgAnnual";
+      const isPkgCum = mode === "pkgCum";
+      if (isPkgAnnual || isPkgCum) {
+        const src = isPkgAnnual ? data.annualPkg : data.cumPkg;
+        const unit = isPkgAnnual ? "万/年" : "万";
+        const dec = isPkgAnnual ? 2 : 1;
+        const ppal = PKG_PALETTES[state.activeStyle] || PKG_PALETTES.minimal;
+        const yrs = isPkgAnnual ? [1, ...data.nodes.filter(y => y > 1)] : data.nodes.slice(1);
+        return `
+          <div class="table-wrap soft-scroll" style="border:1px solid ${t.border};">
+            <table class="data-table">
+              <thead>
+                <tr style="background:${t.alt};border-bottom:1px solid ${t.border};">
+                  <th style="text-align:left;color:${t.muted};">${isPkgAnnual ? "年份（当年总包）" : "年末节点（累计总包）"}</th>
+                  ${PKG_KEYS.map(c => `<th style="text-align:right;color:${ppal[c]};">${c}（${unit}）</th>`).join("")}
+                </tr>
+              </thead>
+              <tbody>
+                ${yrs.map((yr, i) => `
+                  <tr style="background:${i % 2 ? t.alt : t.bg};border-bottom:1px solid ${t.border};">
+                    <td class="num" style="color:${t.text};">第 ${yr} 年</td>
+                    ${PKG_KEYS.map(c => `<td class="num" style="text-align:right;color:${t.text};">${fmtWan(src[c][yr], dec)}</td>`).join("")}
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      const cols = data.selected;
+      if (!cols.length) return `<div style="padding:48px 0;text-align:center;font-size:12px;color:${t.muted};">请开启至少一种情景</div>`;
+      return `
+        <div class="table-wrap soft-scroll" style="border:1px solid ${t.border};">
+          <table class="data-table">
+            <thead>
+              <tr style="background:${t.alt};border-bottom:1px solid ${t.border};">
+                <th style="text-align:left;color:${t.muted};">年末节点</th>
+                ${cols.map(c => `<th style="text-align:right;color:${pal[c]};">${c}（万）</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${data.nodes.slice(1).map((yr, i) => `
+                <tr style="background:${i % 2 ? t.alt : t.bg};border-bottom:1px solid ${t.border};">
+                  <td class="num" style="color:${t.text};">第 ${yr} 年末</td>
+                  ${cols.map(c => `<td class="num" style="text-align:right;color:${t.text};">${fmtWan(data.balances[c][yr])}</td>`).join("")}
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // =====================================================================
+    // 5. Render Style Tabs & China-Averaged Policy Bar
+    // =====================================================================
+    function mountPolicyBar() {
+      const bar = document.getElementById("policyBar");
+      bar.innerHTML = `
+        <div class="policy-row">
+          <div class="policy-controls">
+            <div class="policy-item" title="参考国家统计局 2024~2025 城镇单位平均工资与各地社保基数近年平均涨幅">
+              <label>
+                <input type="checkbox" id="polSsGrowth" ${state.ssGrowthEnabled ? "checked" : ""} />
+                <span>五险一金年增</span>
+              </label>
+              <input type="number" id="polSsRate" class="mini-num num" value="${state.ssGrowthRate}" min="0" max="15" step="0.5" ${state.ssGrowthEnabled ? "" : "disabled"} />
+              <span style="opacity:0.72;">%/年</span>
+            </div>
+
+            <div class="policy-item" title="房贷月供优先从每月双边公积金抵扣，剩余部分再扣税后现金">
+              <label>
+                <input type="checkbox" id="polGjjOffset" ${state.gjjOffsetMortgage ? "checked" : ""} />
+                <span>房贷优先用公积金抵扣</span>
+              </label>
+            </div>
+
+            <div class="policy-item" title="2025~2026 全国首套公积金利率 2.60% vs 主流商贷均值 3.125%，30年等额本息纯公积金平均省 6.5%（组合贷约 3.3%）">
+              <label>
+                <input type="checkbox" id="polGjjDisc" ${state.gjjDiscountEnabled ? "checked" : ""} />
+                <span>公积金贷利率优惠</span>
+              </label>
+              <input type="number" id="polGjjDiscRate" class="mini-num num" value="${state.gjjDiscountRate}" min="0" max="25" step="0.5" ${state.gjjDiscountEnabled ? "" : "disabled"} />
+              <span style="opacity:0.72;">%</span>
+            </div>
+
+            <div class="policy-item" title="人才补贴领取年限，默认 3 年（第 4 年起自动停发）；填 0 表示长期不限">
+              <span style="font-weight:500;">人才补贴期限</span>
+              <input type="number" id="polTalentYears" class="mini-num num" value="${state.talentYears}" min="0" max="30" step="1" style="width:48px;" />
+              <span style="opacity:0.72;">年（0=长期）</span>
+            </div>
+          </div>
+          <div id="policySummary" class="policy-badge num"></div>
+        </div>
+
+        <div class="policy-row policy-row-divider">
+          <div class="policy-controls" style="gap:8px 12px;">
+            <span style="font-weight:600;opacity:0.85;">通勤方式：</span>
+            <div id="commutePills" class="commute-pills">
+              ${COMMUTE_MODES.map(m => `
+                <button data-commute="${m.id}" class="commute-pill ${state.commuteMode === m.id ? "active" : ""}" title="${m.desc}">
+                  ${m.label} <span class="num" style="opacity:0.82;">¥${fmtYuan(m.cost)}</span>
+                </button>
+              `).join("")}
+            </div>
+            <div class="policy-item">
+              <span style="opacity:0.78;">月交通费</span>
+              <input type="number" id="polCommuteCost" class="mini-num num" value="${state.commuteCost}" min="0" max="20000" step="50" style="width:68px;" />
+              <span style="opacity:0.72;">元/月</span>
+            </div>
+          </div>
+          <div id="commuteSummary" class="text-xs num" style="opacity:0.78;"></div>
+        </div>
+      `;
+
+      bar.querySelector("#polSsGrowth").addEventListener("change", e => {
+        state.ssGrowthEnabled = e.target.checked;
+        bar.querySelector("#polSsRate").disabled = !state.ssGrowthEnabled;
+        saveState(); updateActiveDynamic();
+      });
+      bar.querySelector("#polSsRate").addEventListener("input", e => {
+        const v = Number(e.target.value);
+        if (Number.isFinite(v) && v >= 0 && v <= 20) { state.ssGrowthRate = v; saveState(); updateActiveDynamic(); }
+      });
+      bar.querySelector("#polGjjOffset").addEventListener("change", e => {
+        state.gjjOffsetMortgage = e.target.checked;
+        saveState(); updateActiveDynamic();
+      });
+      bar.querySelector("#polGjjDisc").addEventListener("change", e => {
+        state.gjjDiscountEnabled = e.target.checked;
+        bar.querySelector("#polGjjDiscRate").disabled = !state.gjjDiscountEnabled;
+        saveState(); updateActiveDynamic();
+      });
+      bar.querySelector("#polGjjDiscRate").addEventListener("input", e => {
+        const v = Number(e.target.value);
+        if (Number.isFinite(v) && v >= 0 && v <= 50) { state.gjjDiscountRate = v; saveState(); updateActiveDynamic(); }
+      });
+      bar.querySelector("#polTalentYears").addEventListener("input", e => {
+        const v = Math.max(0, Math.min(30, Math.round(Number(e.target.value) || 0)));
+        state.talentYears = v;
+        saveState(); updateActiveDynamic();
+      });
+      bar.querySelectorAll("button[data-commute]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const found = COMMUTE_MODES.find(m => m.id === btn.dataset.commute);
+          if (!found) return;
+          state.commuteMode = found.id;
+          state.commuteCost = found.cost;
+          bar.querySelector("#polCommuteCost").value = found.cost;
+          bar.querySelectorAll("button[data-commute]").forEach(b => b.classList.toggle("active", b.dataset.commute === found.id));
+          saveState(); updateActiveDynamic();
+        });
+      });
+      bar.querySelector("#polCommuteCost").addEventListener("input", e => {
+        const v = Math.max(0, Number(e.target.value) || 0);
+        state.commuteCost = v;
+        saveState(); updateActiveDynamic();
+      });
+    }
+
+    function updatePolicySummary(data) {
+      const el = document.getElementById("policySummary");
+      if (el) {
+        if (!state.houseEnabled) {
+          el.textContent = `${data.years}年双边公积金累计 ${fmtWan(data.cumGjjInflow)} 万`;
+        } else {
+          const parts = [];
+          if (state.gjjDiscountEnabled && data.monthlyRateSaved > 0) parts.push(`低利率省 ${fmtWan(data.cumRateSaved)}万`);
+          if (state.gjjOffsetMortgage && data.cumGjjOffset > 0) parts.push(`公积金抵扣 ${fmtWan(data.cumGjjOffset)}万`);
+          const cashStart = data.firstYear.cashHouseMonthly;
+          const cashEnd = data.yearlyCashHouseMonthly[data.years];
+          const cashDesc = cashEnd > 0 && Math.abs(cashEnd - cashStart) > 5
+            ? `现金房贷 ¥${fmtYuan(cashStart)}→¥${fmtYuan(cashEnd)}/月`
+            : `现金房贷 ¥${fmtYuan(cashStart)}/月`;
+          el.textContent = parts.length ? `${cashDesc} · ${parts.join(" · ")}` : `${cashDesc}（已关闭公积金优惠与抵扣）`;
+        }
+      }
+      const cmEl = document.getElementById("commuteSummary");
+      const modeObj = COMMUTE_MODES.find(m => m.id === state.commuteMode) || COMMUTE_MODES[0];
+      if (cmEl) {
+        const vsGas = (1550 - data.commuteMonthly) * 12 * data.years;
+        const vsTxt = (state.commuteMode !== "gas" && vsGas > 0) ? `（较开油车省 ${fmtWan(vsGas)}万）` : "";
+        cmEl.textContent = `${modeObj.desc} · ${data.years}年累计交通支出 ${fmtWan(data.cumCommute)}万${vsTxt}`;
+      }
+      const noteEl = document.getElementById("footerNote");
+      if (noteEl) {
+        const segs = [];
+        segs.push(state.ssGrowthEnabled ? `五险一金按 ${state.ssGrowthRate}%/年增长` : "五险一金固定");
+        segs.push(state.talentYears > 0 ? `人才补贴领 ${state.talentYears} 年` : "人才补贴长期");
+        segs.push(`通勤：${modeObj.label} ¥${fmtYuan(data.commuteMonthly)}/月`);
+        if (state.gjjOffsetMortgage) segs.push("房贷优先扣双边公积金");
+        if (state.gjjDiscountEnabled) segs.push(`公积金贷月供优惠 ${state.gjjDiscountRate}%`);
+        segs.push("无贷款结余不含公积金账户与存款利息");
+        noteEl.textContent = segs.join(" · ");
+      }
+    }
+
+    function renderTabs() {
+      document.body.className = "theme-" + state.activeStyle;
+      const box = document.getElementById("styleTabs");
+      box.innerHTML = STYLES.map(s => `
+        <button data-switch-style="${s.id}" class="style-tab ${state.activeStyle === s.id ? "active" : ""}">
+          <span class="swatch-dot" style="background:${s.dot};"></span>
+          <span>${s.label}</span>
+        </button>
+      `).join("");
+      box.querySelectorAll("button[data-switch-style]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeStyle = btn.dataset.switchStyle;
+          saveState();
+          renderTabs();
+          mountActiveStyle();
+        });
+      });
+    }
+
+    // =====================================================================
+    // 6. STYLE 1: 清透极简工作台 (Apple / Linear)
+    // =====================================================================
+    function mountMinimal(stage) {
+      stage.innerHTML = `
+        <div class="app-window" style="background:#F6F7F9;border-color:#DCE2EC;color:#0F172A;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;background:#FFFFFF;border-bottom:1px solid #E6E9EF;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:15px;font-weight:700;color:#0F172A;">薪资与贷款 · 现金结余对比</span>
+              <span style="font-size:12px;padding:2px 9px;border-radius:999px;background:#EFF6FF;color:#2563EB;font-weight:500;">实时计算</span>
+            </div>
+            <div id="minTopMeta" class="num text-xs" style="color:#64748B;"></div>
+          </div>
+
+          <div class="grid-split">
+            <!-- Left Sidebar -->
+            <div style="padding:16px;background:#FAFBFD;border-right:1px solid #E6E9EF;display:flex;flex-direction:column;gap:14px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:#64748B;margin-bottom:8px;">
+                  <span>核心参数</span><span style="font-weight:400;color:#94A3B8;">拖动即更新</span>
+                </div>
+                <div style="background:#FFFFFF;border:1px solid #E6E9EF;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:13px;">
+                  ${sliderRow("base", "月底薪", state.base, 3000, 30000, 500, "slider-light", "#0F172A", "#64748B")}
+                  ${sliderRow("growth", "底薪年增额", state.growth, 0, 3000, 100, "slider-light", "#0F172A", "#64748B")}
+                  ${sliderRow("living", "月生活费", state.living, 1000, 15000, 200, "slider-light", "#0F172A", "#64748B")}
+                  ${sliderRow("years", "展示年数", state.years, 5, 30, 1, "slider-light", "#0F172A", "#64748B")}
+                  <div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+                      <span style="color:#64748B;">年薪数</span>
+                      <span data-readout="pay_count" class="num" style="font-weight:600;color:#0F172A;">${state.pay_count} 薪</span>
+                    </div>
+                    <div class="grid-5" style="gap:4px;padding:4px;border-radius:9px;background:#F1F5F9;">
+                      ${[12, 13, 14, 15, 16].map(n => `
+                        <button data-paycount="${n}" class="num pointer" style="padding:5px 0;border-radius:6px;font-size:12px;font-weight:500;${Number(state.pay_count) === n ? 'background:#FFFFFF;color:#2563EB;box-shadow:0 1px 2px rgba(15,23,42,0.08);font-weight:600;' : 'color:#64748B;'}">${n}</button>
+                      `).join("")}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <span style="font-size:12px;font-weight:600;color:#64748B;">参与比较的贷款</span>
+                ${loanCardLight("house", "房贷", state.houseEnabled, state.housePay, state.houseTerm, "#D97706")}
+                ${loanCardLight("car", "车贷", state.carEnabled, state.carPay, state.carTerm, "#059669")}
+              </div>
+
+              <div style="background:#FFFFFF;border:1px solid #E6E9EF;border-radius:12px;overflow:hidden;">
+                <button id="toggleMinDetail" class="pointer w-full" style="padding:10px 12px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:500;color:#334155;">
+                  <span>补贴、五险一金与个税</span>
+                  <span style="color:#2563EB;">${state.minimalShowDetail ? "收起 ▲" : "展开 ▼"}</span>
+                </button>
+                ${state.minimalShowDetail ? `
+                  <div class="grid-2" style="padding:10px 12px 12px;border-top:1px solid #F1F5F9;">
+                    ${[["talent","人才补贴"],["phone","话费补贴"],["meal","餐补"],["pension","养老"],["medical","医疗"],["unemployment","失业"],["fund","个人公积金"],["fund_both","双边公积金"],["tax","月个税"],["bonus_rate","奖金税率%"]].map(([k, lbl]) => `
+                      <label style="font-size:12px;display:block;">
+                        <span style="display:block;margin-bottom:3px;color:#64748B;">${lbl}</span>
+                        <input type="number" data-field="${k}" value="${state[k]}" step="any"
+                          class="num-input num" style="border:1px solid #CBD5E1;background:#F8FAFC;color:#0F172A;" />
+                      </label>
+                    `).join("")}
+                  </div>
+                ` : `
+                  <div id="minCollapsedSummary" class="num text-xs" style="padding:0 12px 10px;display:flex;justify-content:space-between;color:#94A3B8;"></div>
+                `}
+              </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div style="padding:20px;display:flex;flex-direction:column;gap:16px;">
+              <div id="minKpiStrip" class="grid-3"></div>
+              <div style="background:#FFFFFF;border:1px solid #E6E9EF;border-radius:14px;padding:18px;flex:1;display:flex;flex-direction:column;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+                  <div>
+                    <div style="font-size:14px;font-weight:600;color:#0F172A;">累计现金结余走势（万元）</div>
+                    <div class="text-xs" style="color:#64748B;margin-top:2px;">鼠标移入图表查看任意年份的精准金额与差额</div>
+                  </div>
+                  <div style="display:flex;gap:4px;padding:4px;border-radius:9px;background:#F1F5F9;font-size:12px;">
+                    <button data-mintab="chart" class="pointer" style="padding:5px 12px;border-radius:7px;font-weight:500;${state.minimalViewTab==='chart' ? 'background:#FFFFFF;color:#0F172A;box-shadow:0 1px 2px rgba(0,0,0,0.06);' : 'color:#64748B;'}">趋势图</button>
+                    <button data-mintab="table" class="pointer" style="padding:5px 12px;border-radius:7px;font-weight:500;${state.minimalViewTab==='table' ? 'background:#FFFFFF;color:#0F172A;box-shadow:0 1px 2px rgba(0,0,0,0.06);' : 'color:#64748B;'}">节点明细表</button>
+                  </div>
+                </div>
+                <div id="minPills" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;"></div>
+                <div id="minChartControls"></div>
+                <div id="minVisual" style="flex:1;min-height:380px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      bindInteractiveShell(stage);
+      stage.querySelector("#toggleMinDetail").addEventListener("click", () => {
+        state.minimalShowDetail = !state.minimalShowDetail; saveState(); mountActiveStyle();
+      });
+      stage.querySelectorAll("button[data-mintab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.minimalViewTab = btn.dataset.mintab; saveState(); mountActiveStyle();
+        });
+      });
+      updateMinimalDynamic(stage, projectData());
+    }
+
+    function updateMinimalDynamic(stage, data) {
+      const pal = PALETTES.minimal;
+      const noLoanEnd = data.balances["无贷款"][data.years];
+      const bothEnd = data.balances["房贷＋车贷"] ? data.balances["房贷＋车贷"][data.years] : null;
+      const lastKey = data.availableScenarios[data.availableScenarios.length - 1];
+      const diffVal = bothEnd !== null ? noLoanEnd - bothEnd : noLoanEnd - data.balances[lastKey][data.years];
+
+      const topMeta = stage.querySelector("#minTopMeta");
+      if (topMeta) topMeta.textContent = `首年 ${data.payCount} 薪 · 展示 ${data.years} 年`;
+
+      const colSum = stage.querySelector("#minCollapsedSummary");
+      if (colSum) colSum.innerHTML = `<span>月补贴 ¥${fmtYuan(state.talent+state.phone+state.meal)}</span><span>月扣缴 ¥${fmtYuan(state.pension+state.medical+state.unemployment+state.fund+state.tax,1)}</span>`;
+
+      stage.querySelector("#minKpiStrip").innerHTML = `
+        <div style="background:#FFFFFF;border:1px solid #E6E9EF;border-radius:12px;padding:14px 16px;">
+          <div class="text-xs" style="color:#64748B;margin-bottom:4px;">首年税前总包（${data.payCount} 薪 · 含公司公积金）</div>
+          <div class="text-xl font-bold num" style="color:#0F172A;">¥${fmtYuan(data.firstYear.totalPkg, 0)}</div>
+          <div class="text-xs num" style="color:#64748B;margin-top:4px;">税前现金 ¥${fmtYuan(data.firstYear.gross, 0)} · 税后 ¥${fmtYuan(data.firstYear.net, 0)}</div>
+        </div>
+        <div style="background:#FFFFFF;border:1px solid #E6E9EF;border-radius:12px;padding:14px 16px;">
+          <div class="text-xs" style="color:#64748B;margin-bottom:4px;">第 ${data.years} 年累计总包 / 无贷结余</div>
+          <div class="text-xl font-bold num" style="color:#2563EB;">${fmtWan(data.cumPkg["税前总包"][data.years])} <span style="font-size:13px;font-weight:500;">万总包</span></div>
+          <div class="text-xs num" style="color:#64748B;margin-top:4px;">无贷结余 ${fmtWan(noLoanEnd)} 万 · 第${data.years}年总包 ${fmtWan(data.yearlyPkg[data.years], 2)}万</div>
+        </div>
+        <div style="background:#FFFFFF;border:1px solid #E6E9EF;border-radius:12px;padding:14px 16px;">
+          <div class="text-xs" style="color:#64748B;margin-bottom:4px;">${bothEnd !== null ? `第 ${data.years} 年双贷实际现金成本` : `第 ${data.years} 年贷款实际现金成本`}</div>
+          <div class="text-xl font-bold num" style="color:#7C3AED;">-${fmtWan(diffVal)} <span style="font-size:13px;font-weight:500;">万元</span></div>
+          <div class="text-xs num" style="color:#64748B;margin-top:4px;">${state.houseEnabled && (data.cumGjjOffset > 0 || data.cumRateSaved > 0) ? `公积金抵 ${fmtWan(data.cumGjjOffset)}万 · 利率省 ${fmtWan(data.cumRateSaved)}万` : (bothEnd !== null ? `房贷＋车贷结余 ${fmtWan(bothEnd)} 万` : "不含公积金与存款利息")}</div>
+        </div>
+      `;
+
+      const pillsEl = stage.querySelector("#minPills");
+      pillsEl.innerHTML = SCENARIO_DEF.map(s => {
+        const avail = data.availableScenarios.includes(s.key);
+        const on = avail && state.visible[s.key];
+        const c = pal[s.key];
+        return `
+          <button data-toggle-scenario="${s.key}" ${avail ? "" : "disabled"}
+            style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid ${on ? c+'55' : '#E2E8F0'};background:${on ? c+'14' : '#F8FAFC'};color:${on ? c : '#64748B'};opacity:${avail ? 1 : 0.4};cursor:${avail ? 'pointer' : 'not-allowed'};">
+            <span style="width:8px;height:8px;border-radius:50%;background:${on ? c : '#CBD5E1'};"></span>
+            <span>${s.key}</span>
+            ${avail ? `<span class="num" style="opacity:0.82;">${fmtWan(data.balances[s.key][data.years])}万</span>` : ""}
+          </button>
+        `;
+      }).join("");
+      bindScenarioButtons(pillsEl);
+
+      const ctrlEl = stage.querySelector("#minChartControls");
+      if (state.minimalViewTab === "chart") {
+        ctrlEl.innerHTML = renderChartControlsBar(data, {
+          groupBg: "#F1F5F9", groupBorder: "#E2E8F0", muted: "#64748B",
+          activeBg: "#FFFFFF", activeText: "#1D4ED8", activeShadow: "0 1px 2px rgba(15,23,42,0.08)"
+        });
+        bindChartControls(ctrlEl);
+      } else {
+        ctrlEl.innerHTML = "";
+      }
+
+      const vis = stage.querySelector("#minVisual");
+      if (state.minimalViewTab === "chart") {
+        buildInteractiveChart(vis, data, {
+          id: "minimal", palette: pal, height: 420,
+          grid: "#EEF2F6", zeroLine: "#94A3B8", axis: "#64748B", muted: "#64748B",
+          nodeFill: "#FFFFFF", areaOpacity: 0.08, crosshair: "#94A3B8",
+          tipBg: "rgba(255,255,255,0.97)", tipBorder: "#E2E8F0", tipText: "#0F172A",
+          showMilestones: true, milestone: "#CBD5E1", milestoneBg: "#F1F5F9", milestoneText: "#475569"
+        });
+      } else {
+        vis.innerHTML = renderCleanTable(data, pal, { bg: "#FFFFFF", alt: "#F8FAFC", border: "#E2E8F0", text: "#0F172A", muted: "#64748B" });
+      }
+    }
+
+    // =====================================================================
+    // 7. STYLE 2: 深邃金融暗夜 (Copilot Money)
+    // =====================================================================
+    function mountDark(stage) {
+      stage.innerHTML = `
+        <div class="app-window" style="background:#0B101B;border-color:#1E293B;color:#F1F5F9;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#0F1626;border-bottom:1px solid #1E293B;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;background:linear-gradient(135deg,#38BDF8,#818CF8);color:#0B101B;">¥</div>
+              <div>
+                <div style="font-size:15px;font-weight:600;color:#F8FAFC;">现金结余模拟器</div>
+                <div id="darkTopSummary" class="num text-xs" style="color:#94A3B8;margin-top:2px;"></div>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;">
+              <button data-toggle-loan="house" id="darkHouseBtn" class="pointer" style="padding:6px 11px;border-radius:8px;border:1px solid transparent;"></button>
+              <button data-toggle-loan="car" id="darkCarBtn" class="pointer" style="padding:6px 11px;border-radius:8px;border:1px solid transparent;"></button>
+              <button id="darkTableToggle" class="pointer" style="padding:6px 11px;border-radius:8px;background:#131A2A;border:1px solid #26324A;color:#CBD5E1;">
+                ${state.darkShowTable ? "返回曲线" : "查看明细表"}
+              </button>
+            </div>
+          </div>
+
+          <div style="padding:20px;display:flex;flex-direction:column;gap:16px;">
+            <div id="darkHeroCards" class="grid-4"></div>
+
+            <div style="border-radius:14px;padding:16px 18px;background:#101727;border:1px solid #1E293B;">
+              <div id="darkChartControls"></div>
+              <div id="darkVisual" style="min-height:380px;"></div>
+            </div>
+
+            <div class="grid-6" style="border-radius:14px;padding:16px 18px;background:#101727;border:1px solid #1E293B;">
+              ${sliderRow("base", "月底薪", state.base, 3000, 30000, 500, "slider-dark", "#F8FAFC", "#94A3B8")}
+              ${sliderRow("growth", "底薪年增", state.growth, 0, 3000, 100, "slider-dark", "#F8FAFC", "#94A3B8")}
+              ${sliderRow("pay_count", "年薪数", state.pay_count, 12, 18, 0.5, "slider-dark", "#F8FAFC", "#94A3B8")}
+              ${sliderRow("living", "月生活费", state.living, 1000, 15000, 200, "slider-dark", "#F8FAFC", "#94A3B8")}
+              ${sliderRow("housePay", "房贷月供", state.housePay, 0, 15000, 200, "slider-dark", "#FBBF24", "#94A3B8")}
+              ${sliderRow("carPay", "车贷月供", state.carPay, 0, 8000, 100, "slider-dark", "#34D399", "#94A3B8")}
+            </div>
+          </div>
+        </div>
+      `;
+
+      bindInteractiveShell(stage);
+      stage.querySelector("#darkTableToggle").addEventListener("click", () => {
+        state.darkShowTable = !state.darkShowTable; saveState(); mountActiveStyle();
+      });
+      updateDarkDynamic(stage, projectData());
+    }
+
+    function updateDarkDynamic(stage, data) {
+      const pal = PALETTES.dark;
+      stage.querySelector("#darkTopSummary").textContent =
+        `首年总包 ¥${fmtYuan(data.firstYear.totalPkg)}（${data.years}年累计 ${fmtWan(data.cumPkg["税前总包"][data.years])}万） · 首年税后 ¥${fmtYuan(data.firstYear.net)}`;
+
+      const hBtn = stage.querySelector("#darkHouseBtn");
+      hBtn.textContent = `房贷 ${state.houseEnabled ? `¥${fmtYuan(state.housePay)}/月` : "已关"}`;
+      hBtn.style.background = state.houseEnabled ? "#F59E0B1A" : "#131A2A";
+      hBtn.style.borderColor = state.houseEnabled ? "#F59E0B66" : "#26324A";
+      hBtn.style.color = state.houseEnabled ? "#FBBF24" : "#64748B";
+
+      const cBtn = stage.querySelector("#darkCarBtn");
+      cBtn.textContent = `车贷 ${state.carEnabled ? `¥${fmtYuan(state.carPay)}/月` : "已关"}`;
+      cBtn.style.background = state.carEnabled ? "#34D3991A" : "#131A2A";
+      cBtn.style.borderColor = state.carEnabled ? "#34D39966" : "#26324A";
+      cBtn.style.color = state.carEnabled ? "#34D399" : "#64748B";
+
+      const cardsEl = stage.querySelector("#darkHeroCards");
+      cardsEl.innerHTML = SCENARIO_DEF.map(s => {
+        const avail = data.availableScenarios.includes(s.key);
+        const on = avail && state.visible[s.key];
+        const c = pal[s.key];
+        const endVal = avail ? data.balances[s.key][data.years] : 0;
+        const diff = avail && s.key !== "无贷款" ? endVal - data.balances["无贷款"][data.years] : null;
+        return `
+          <button data-toggle-scenario="${s.key}" ${avail ? "" : "disabled"}
+            style="text-align:left;border-radius:14px;padding:14px 16px;border:1px solid ${on ? c+'88' : '#1E293B'};background:${on ? '#131C30' : '#0F1524'};box-shadow:${on ? '0 0 24px '+c+'16' : 'none'};opacity:${avail ? 1 : 0.38};cursor:${avail ? 'pointer' : 'not-allowed'};transition:all 0.15s;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <span style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:${on ? '#F8FAFC' : '#64748B'};">
+                <span style="width:9px;height:9px;border-radius:50%;background:${on ? c : '#334155'};"></span>
+                ${s.key}
+              </span>
+              <span style="font-size:12px;padding:1px 7px;border-radius:6px;background:${on ? c+'22' : '#1E293B'};color:${on ? c : '#64748B'};">${on ? "显示中" : "已隐藏"}</span>
+            </div>
+            <div class="text-2xl font-bold num" style="color:${on ? '#FFFFFF' : '#475569'};">
+              ${avail ? fmtWan(endVal) : "—"} <span style="font-size:12px;font-weight:400;color:#94A3B8;">万元</span>
+            </div>
+            <div class="text-xs num" style="color:#94A3B8;margin-top:4px;">
+              ${!avail ? "对应贷款已关闭" : (diff !== null ? `较无贷款 ${fmtWan(diff)} 万` : `第 ${data.years} 年末基准线`)}
+            </div>
+          </button>
+        `;
+      }).join("");
+      bindScenarioButtons(cardsEl);
+
+      const ctrlEl = stage.querySelector("#darkChartControls");
+      if (!state.darkShowTable) {
+        ctrlEl.innerHTML = renderChartControlsBar(data, {
+          groupBg: "#0B101B", groupBorder: "#1E293B", muted: "#94A3B8",
+          activeBg: "#172540", activeText: "#38BDF8", activeShadow: "none"
+        });
+        bindChartControls(ctrlEl);
+      } else {
+        ctrlEl.innerHTML = "";
+      }
+
+      const vis = stage.querySelector("#darkVisual");
+      if (state.darkShowTable) {
+        vis.innerHTML = renderCleanTable(data, pal, { bg: "#101727", alt: "#151F33", border: "#1E293B", text: "#F1F5F9", muted: "#94A3B8" });
+      } else {
+        buildInteractiveChart(vis, data, {
+          id: "dark", palette: pal, height: 420,
+          grid: "#1E293B", zeroLine: "#475569", axis: "#94A3B8", muted: "#94A3B8",
+          nodeFill: "#0B101B", areaOpacity: 0.12, crosshair: "#64748B",
+          tipBg: "rgba(15,23,42,0.96)", tipBorder: "#334155", tipText: "#F8FAFC",
+          showMilestones: true, milestone: "#334155", milestoneBg: "#1E293B", milestoneText: "#CBD5E1"
+        });
+      }
+    }
+
+    // =====================================================================
+    // 8. STYLE 3: 暖感理财卡片 (Wise / Notion Bento)
+    // =====================================================================
+    function mountWarm(stage) {
+      stage.innerHTML = `
+        <div class="app-window" style="background:#FAF8F5;border-color:#E5DDD0;color:#1E292B;">
+          <div style="padding:16px 20px;background:#FFFFFF;border-bottom:1px solid #ECE6DC;display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <div style="font-size:16px;font-weight:700;color:#1F4E5F;">个人薪资与贷款规划板</div>
+                <div class="text-xs" style="color:#6E7775;margin-top:2px;">温暖低饱和 Bento 布局 · 突出首年资金构成与关键人生里程碑</div>
+              </div>
+              <button id="warmToggleTable" class="pointer text-xs" style="padding:7px 14px;border-radius:999px;border:1px solid #DCD4C6;background:#FAF8F5;color:#1F4E5F;font-weight:500;">
+                ${state.warmShowTable ? "切换回趋势图" : "查看 3 年节点表"}
+              </button>
+            </div>
+
+            <div class="grid-5" style="padding-top:12px;border-top:1px solid #F2EDE4;">
+              ${sliderRow("base", "月底薪", state.base, 3000, 30000, 500, "slider-warm", "#1F4E5F", "#6E7775")}
+              ${sliderRow("growth", "每年涨薪", state.growth, 0, 3000, 100, "slider-warm", "#1F4E5F", "#6E7775")}
+              ${sliderRow("pay_count", "年薪数", state.pay_count, 12, 18, 0.5, "slider-warm", "#1F4E5F", "#6E7775")}
+              ${sliderRow("living", "月生活费", state.living, 1000, 15000, 200, "slider-warm", "#1F4E5F", "#6E7775")}
+              ${sliderRow("years", "规划年限", state.years, 5, 30, 1, "slider-warm", "#1F4E5F", "#6E7775")}
+            </div>
+          </div>
+
+          <div style="padding:20px;" class="grid-bento">
+            <div style="background:#FFFFFF;border:1px solid #EAE3D7;border-radius:16px;padding:18px;display:flex;flex-direction:column;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+                <span style="font-size:14px;font-weight:600;color:#1E292B;">累计现金结余对比（万元）</span>
+                <div id="warmPills" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+              </div>
+              <div id="warmChartControls"></div>
+              <div id="warmVisual" style="flex:1;min-height:380px;"></div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div id="warmCashflowCard" style="background:#FFFFFF;border:1px solid #EAE3D7;border-radius:16px;padding:16px;"></div>
+              <div id="warmMilestoneCard" style="background:#FFFFFF;border:1px solid #EAE3D7;border-radius:16px;padding:16px;"></div>
+              <div style="background:#FFFFFF;border:1px solid #EAE3D7;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;">
+                <span class="text-xs font-semi" style="color:#1F4E5F;">贷款开关与月供</span>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+                  <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                    <input type="checkbox" data-check-loan="house" ${state.houseEnabled ? "checked" : ""} style="accent-color:#C85A32;" />
+                    <span>房贷</span>
+                  </label>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <input type="number" data-loan-pay="house" value="${state.housePay}" class="num-input num" style="width:82px;border:1px solid #E2DBD0;background:#FAF8F5;color:#1E292B;" />
+                    <span style="color:#6E7775;">×</span>
+                    <input type="number" data-loan-term="house" value="${state.houseTerm}" class="num-input num" style="width:66px;border:1px solid #E2DBD0;background:#FAF8F5;color:#1E292B;" />
+                    <span style="color:#6E7775;">月</span>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+                  <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                    <input type="checkbox" data-check-loan="car" ${state.carEnabled ? "checked" : ""} style="accent-color:#2E7D5B;" />
+                    <span>车贷</span>
+                  </label>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <input type="number" data-loan-pay="car" value="${state.carPay}" class="num-input num" style="width:82px;border:1px solid #E2DBD0;background:#FAF8F5;color:#1E292B;" />
+                    <span style="color:#6E7775;">×</span>
+                    <input type="number" data-loan-term="car" value="${state.carTerm}" class="num-input num" style="width:66px;border:1px solid #E2DBD0;background:#FAF8F5;color:#1E292B;" />
+                    <span style="color:#6E7775;">月</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      bindInteractiveShell(stage);
+      stage.querySelector("#warmToggleTable").addEventListener("click", () => {
+        state.warmShowTable = !state.warmShowTable; saveState(); mountActiveStyle();
+      });
+      updateWarmDynamic(stage, projectData());
+    }
+
+    function updateWarmDynamic(stage, data) {
+      const pal = PALETTES.warm;
+      const pillsEl = stage.querySelector("#warmPills");
+      pillsEl.innerHTML = SCENARIO_DEF.map(s => {
+        const avail = data.availableScenarios.includes(s.key);
+        const on = avail && state.visible[s.key];
+        const c = pal[s.key];
+        return `
+          <button data-toggle-scenario="${s.key}" ${avail ? "" : "disabled"}
+            style="padding:4px 11px;border-radius:999px;font-size:12px;font-weight:500;border:1px solid ${on ? c : '#E2DBD0'};background:${on ? c : '#FAF8F5'};color:${on ? '#FFFFFF' : '#6E7775'};opacity:${avail ? 1 : 0.4};cursor:${avail ? 'pointer' : 'not-allowed'};">
+            ${s.key}
+          </button>
+        `;
+      }).join("");
+      bindScenarioButtons(pillsEl);
+
+      const ctrlEl = stage.querySelector("#warmChartControls");
+      if (!state.warmShowTable) {
+        ctrlEl.innerHTML = renderChartControlsBar(data, {
+          groupBg: "#FAF8F5", groupBorder: "#EAE3D7", muted: "#6E7775",
+          activeBg: "#1F4E5F", activeText: "#FFFFFF", activeShadow: "none"
+        });
+        bindChartControls(ctrlEl);
+      } else {
+        ctrlEl.innerHTML = "";
+      }
+
+      const vis = stage.querySelector("#warmVisual");
+      if (state.warmShowTable) {
+        vis.innerHTML = renderCleanTable(data, pal, { bg: "#FFFFFF", alt: "#FAF8F5", border: "#EAE3D7", text: "#1E292B", muted: "#6E7775" });
+      } else {
+        buildInteractiveChart(vis, data, {
+          id: "warm", palette: pal, height: 420,
+          grid: "#F1ECE3", zeroLine: "#B8AEA0", axis: "#6E7775", muted: "#6E7775",
+          nodeFill: "#FFFFFF", areaOpacity: 0.08, crosshair: "#A89F91",
+          tipBg: "rgba(255,253,249,0.97)", tipBorder: "#E2DBD0", tipText: "#1E292B",
+          showMilestones: true, milestone: "#D5CCB9", milestoneBg: "#FAF4EA", milestoneText: "#6E5D46"
+        });
+      }
+
+      const grossM = data.firstYear.gross / 12;
+      const deductM = data.firstYear.deductAnnual / 12;
+      const livingM = Number(state.living);
+      const commuteM = data.commuteMonthly;
+      const houseM = state.houseEnabled ? data.firstYear.cashHouseMonthly : 0;
+      const carM = state.carEnabled ? Number(state.carPay) : 0;
+      const freeM = Math.max(0, data.firstYear.net / 12 - livingM - commuteM - houseM - carM);
+      const totalM = Math.max(1, deductM + livingM + commuteM + houseM + carM + freeM);
+      const gjjNote = state.houseEnabled && (data.firstYear.offsetMonthly > 0 || data.monthlyRateSaved > 0)
+        ? `<div class="text-xs num" style="margin-top:8px;padding-top:7px;border-top:1px solid #F2EDE4;color:#6E7775;">房贷原 ¥${fmtYuan(state.housePay)} → 利率省 ¥${fmtYuan(data.monthlyRateSaved)}、公积金抵 ¥${fmtYuan(data.firstYear.offsetMonthly)}</div>`
+        : "";
+
+      stage.querySelector("#warmCashflowCard").innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:12px;">
+          <span style="font-weight:600;color:#1F4E5F;">首年月均资金去向（含折算奖金）</span>
+          <span class="num" style="font-weight:600;color:#1E292B;">¥${fmtYuan(grossM)}/月</span>
+        </div>
+        <div style="width:100%;height:11px;border-radius:999px;overflow:hidden;display:flex;background:#F2EDE4;margin-bottom:12px;">
+          <div style="width:${(freeM/totalM)*100}%;background:#2E7D5B;"></div>
+          <div style="width:${(livingM/totalM)*100}%;background:#D99B26;"></div>
+          <div style="width:${(commuteM/totalM)*100}%;background:#0EA5E9;"></div>
+          <div style="width:${(houseM/totalM)*100}%;background:#C85A32;"></div>
+          <div style="width:${(carM/totalM)*100}%;background:#7D4E7B;"></div>
+          <div style="width:${(deductM/totalM)*100}%;background:#B8B2A6;"></div>
+        </div>
+        <div class="grid-2" style="gap:7px 12px;font-size:12px;">
+          <div style="display:flex;justify-content:space-between;"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2E7D5B;margin-right:6px;"></i>双贷后结余</span><span class="num font-semi">¥${fmtYuan(freeM)}</span></div>
+          <div style="display:flex;justify-content:space-between;"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#D99B26;margin-right:6px;"></i>生活费</span><span class="num font-semi">¥${fmtYuan(livingM)}</span></div>
+          <div style="display:flex;justify-content:space-between;"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#0EA5E9;margin-right:6px;"></i>交通通勤</span><span class="num font-semi">¥${fmtYuan(commuteM)}</span></div>
+          <div style="display:flex;justify-content:space-between;"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#C85A32;margin-right:6px;"></i>现金房贷</span><span class="num font-semi">¥${fmtYuan(houseM)}</span></div>
+          <div style="display:flex;justify-content:space-between;"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#7D4E7B;margin-right:6px;"></i>车贷月供</span><span class="num font-semi">¥${fmtYuan(carM)}</span></div>
+          <div style="display:flex;justify-content:space-between;"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#B8B2A6;margin-right:6px;"></i>五险一金税</span><span class="num font-semi">¥${fmtYuan(deductM)}</span></div>
+        </div>
+        ${gjjNote}
+      `;
+
+      const millionYear = data.balances["无贷款"].findIndex(v => v >= 1000000);
+      const bothMillionYear = data.balances["房贷＋车贷"] ? data.balances["房贷＋车贷"].findIndex(v => v >= 1000000) : -1;
+      stage.querySelector("#warmMilestoneCard").innerHTML = `
+        <div class="text-xs font-semi" style="color:#1F4E5F;margin-bottom:10px;">自动识别的关键里程碑</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
+          <div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:#FAF8F5;">
+            <span style="color:#5B6563;">无贷款突破 100 万</span>
+            <span class="num font-semi" style="color:#1F4E5F;">${millionYear > 0 ? `第 ${millionYear} 年末` : `${data.years} 年内未达`}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:#FAF8F5;">
+            <span style="color:#5B6563;">双贷情景突破 100 万</span>
+            <span class="num font-semi" style="color:#7D4E7B;">${bothMillionYear > 0 ? `第 ${bothMillionYear} 年末` : "—"}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:#FAF8F5;">
+            <span style="color:#5B6563;">人才补贴到期</span>
+            <span class="num font-semi" style="color:#C85A32;">${data.talentExpireYear ? `第 ${data.talentExpireYear} 年末（停发 ¥${fmtYuan(state.talent)}/月）` : "长期有效 / 未填写"}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:#FAF8F5;">
+            <span style="color:#5B6563;">车贷结清节点</span>
+            <span class="num font-semi" style="color:#2E7D5B;">${data.carPayoffYear ? `第 ${data.carPayoffYear} 年（释放 ¥${fmtYuan(state.carPay)}/月）` : "未启用车贷"}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // =====================================================================
+    // 9. STYLE 4: 现代桌面模拟器 (WinUI 3 / ProjectionLab Scrubber)
+    // =====================================================================
+    function mountFluent(stage) {
+      const scrubY = Math.min(state.years, Math.max(1, state.fluentScrubYear));
+      state.fluentScrubYear = scrubY;
+
+      stage.innerHTML = `
+        <div class="app-window" style="background:#F3F5F8;border-color:#D8E0EA;color:#1B2430;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:11px 18px;background:#EAF0F7;border-bottom:1px solid #DCE4EE;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="width:22px;height:22px;border-radius:6px;background:#0F6CBD;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">薪</span>
+              <span style="font-size:13px;font-weight:600;color:#1B2430;">薪资与贷款 · 现金结余模拟器</span>
+            </div>
+            <div id="fluentTopSummary" class="num text-xs" style="display:flex;align-items:center;gap:10px;color:#5B6B7F;"></div>
+          </div>
+
+          <div class="grid-split">
+            <!-- Left 3-Tab Sidebar -->
+            <div style="padding:16px;background:#F9FBFD;border-right:1px solid #DCE4EE;display:flex;flex-direction:column;justify-content:space-between;gap:16px;">
+              <div style="display:flex;flex-direction:column;gap:16px;">
+                <div class="grid-3" style="gap:4px;padding:4px;border-radius:9px;background:#E6ECF4;font-size:12px;">
+                  ${[["salary","薪资支出"],["loan","贷款设置"],["deduct","补贴扣缴"]].map(([id, lbl]) => `
+                    <button data-fluent-tab="${id}" class="pointer" style="padding:6px 0;border-radius:7px;font-weight:500;${state.fluentInputTab===id ? 'background:#FFFFFF;color:#0F6CBD;box-shadow:0 1px 2px rgba(0,0,0,0.08);font-weight:600;' : 'color:#526277;'}">${lbl}</button>
+                  `).join("")}
+                </div>
+
+                ${state.fluentInputTab === "salary" ? `
+                  <div style="display:flex;flex-direction:column;gap:14px;">
+                    ${sliderRow("base", "月底薪", state.base, 3000, 30000, 500, "slider-fluent", "#1B2430", "#5B6B7F")}
+                    ${sliderRow("growth", "底薪年增额", state.growth, 0, 3000, 100, "slider-fluent", "#1B2430", "#5B6B7F")}
+                    ${sliderRow("pay_count", "年薪数", state.pay_count, 12, 18, 0.5, "slider-fluent", "#1B2430", "#5B6B7F")}
+                    ${sliderRow("living", "月生活费", state.living, 1000, 15000, 200, "slider-fluent", "#1B2430", "#5B6B7F")}
+                    ${sliderRow("years", "模拟年数", state.years, 5, 30, 1, "slider-fluent", "#1B2430", "#5B6B7F")}
+                    ${sliderRow("bonus_rate", "奖金税率", state.bonus_rate, 0, 30, 0.5, "slider-fluent", "#1B2430", "#5B6B7F")}
+                  </div>
+                ` : state.fluentInputTab === "loan" ? `
+                  <div style="display:flex;flex-direction:column;gap:12px;">
+                    ${loanCardLight("house", "房贷", state.houseEnabled, state.housePay, state.houseTerm, "#C45B1A")}
+                    ${loanCardLight("car", "车贷", state.carEnabled, state.carPay, state.carTerm, "#0E7A6D")}
+                  </div>
+                ` : `
+                  <div class="grid-2">
+                    ${[["talent","人才补贴"],["phone","话费补贴"],["meal","餐补"],["pension","养老"],["medical","医疗"],["unemployment","失业"],["fund","个人公积金"],["fund_both","双边公积金"],["tax","月个税"]].map(([k, lbl]) => `
+                      <label style="font-size:12px;display:block;">
+                        <span style="display:block;margin-bottom:3px;color:#5B6B7F;">${lbl}</span>
+                        <input type="number" data-field="${k}" value="${state[k]}" step="any"
+                          class="num-input num" style="border:1px solid #CBD5E1;background:#FFFFFF;color:#1B2430;" />
+                      </label>
+                    `).join("")}
+                  </div>
+                `}
+              </div>
+
+              <div style="background:#FFFFFF;border:1px solid #DCE4EE;border-radius:12px;padding:12px;font-size:12px;color:#5B6B7F;">
+                <div style="font-weight:600;color:#1B2430;margin-bottom:4px;">计算说明</div>
+                <div>上方规则栏可随时开关五险一金年涨幅、公积金优先抵扣房贷及利率优惠；无贷款结余不含公积金账户与存款利息。</div>
+              </div>
+            </div>
+
+            <!-- Right Panel: Chart + Time Scrubber -->
+            <div style="padding:18px;display:flex;flex-direction:column;gap:16px;">
+              <div style="background:#FFFFFF;border:1px solid #DCE4EE;border-radius:14px;padding:16px 18px;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+                  <span style="font-size:14px;font-weight:600;">累计现金结余曲线（万元）</span>
+                  <div id="fluentChecks" style="display:flex;flex-wrap:wrap;gap:12px;"></div>
+                </div>
+                <div id="fluentChartControls"></div>
+                <div id="fluentChart" style="min-height:330px;"></div>
+              </div>
+
+              <div style="background:#FFFFFF;border:1px solid #DCE4EE;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:14px;">
+                <div id="fluentScrubHeader" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;"></div>
+                <input id="fluentScrubber" type="range" min="1" max="${state.years}" step="1" value="${scrubY}" class="ui-slider slider-fluent" />
+                <div id="fluentScrubBars" class="grid-2" style="gap:12px 18px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      bindInteractiveShell(stage);
+      stage.querySelectorAll("button[data-fluent-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.fluentInputTab = btn.dataset.fluentTab; saveState(); mountActiveStyle();
+        });
+      });
+      stage.querySelector("#fluentScrubber").addEventListener("input", e => {
+        state.fluentScrubYear = Number(e.target.value); saveState(); updateFluentDynamic(stage, projectData());
+      });
+      updateFluentDynamic(stage, projectData());
+    }
+
+    function updateFluentDynamic(stage, data) {
+      const pal = PALETTES.fluent;
+      const scrubInput = stage.querySelector("#fluentScrubber");
+      if (scrubInput) {
+        scrubInput.max = data.years;
+        if (state.fluentScrubYear > data.years) { state.fluentScrubYear = data.years; scrubInput.value = data.years; }
+      }
+      const scrubY = Math.min(data.years, Math.max(1, state.fluentScrubYear));
+
+      stage.querySelector("#fluentTopSummary").innerHTML =
+        `<span>首年总包 ¥${fmtYuan(data.firstYear.totalPkg)}</span><span>|</span><span>首年税后 ¥${fmtYuan(data.firstYear.net)}</span><span>|</span><span>${data.years}年累计总包 ${fmtWan(data.cumPkg["税前总包"][data.years])}万</span>`;
+
+      const checksEl = stage.querySelector("#fluentChecks");
+      checksEl.innerHTML = SCENARIO_DEF.map(s => {
+        const avail = data.availableScenarios.includes(s.key);
+        const on = avail && state.visible[s.key];
+        const c = pal[s.key];
+        return `
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;opacity:${avail ? 1 : 0.4};cursor:${avail ? 'pointer' : 'not-allowed'};">
+            <input type="checkbox" data-check-scenario="${s.key}" ${on ? "checked" : ""} ${avail ? "" : "disabled"} style="accent-color:${c};" />
+            <span style="color:${on ? c : '#64748B'};font-weight:${on ? 600 : 400};">${s.key}</span>
+          </label>
+        `;
+      }).join("");
+      checksEl.querySelectorAll("input[data-check-scenario]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          state.visible[cb.dataset.checkScenario] = cb.checked; saveState(); updateFluentDynamic(stage, projectData());
+        });
+      });
+
+      const ctrlEl = stage.querySelector("#fluentChartControls");
+      ctrlEl.innerHTML = renderChartControlsBar(data, {
+        groupBg: "#EEF2F7", groupBorder: "#DCE4EE", muted: "#5B6B7F",
+        activeBg: "#FFFFFF", activeText: "#0F6CBD", activeShadow: "0 1px 2px rgba(15,23,42,0.08)"
+      });
+      bindChartControls(ctrlEl);
+
+      buildInteractiveChart(stage.querySelector("#fluentChart"), data, {
+        id: "fluent", palette: pal, height: 355,
+        grid: "#EDF2F7", zeroLine: "#94A3B8", axis: "#5B6B7F", muted: "#5B6B7F",
+        nodeFill: "#FFFFFF", areaOpacity: 0.08, crosshair: "#64748B", accent: "#0F6CBD",
+        highlightYear: scrubY,
+        tipBg: "rgba(255,255,255,0.97)", tipBorder: "#DCE4EE", tipText: "#1B2430",
+        showMilestones: false
+      });
+
+      stage.querySelector("#fluentScrubHeader").innerHTML = `
+        <div>
+          <span style="font-size:14px;font-weight:600;color:#0F6CBD;">第 ${scrubY} 年末 · 横向对比切片</span>
+          <span class="num text-xs" style="margin-left:10px;color:#5B6B7F;">底薪 ¥${fmtYuan(data.yearlyBase[scrubY])} · 双边公积金 ¥${fmtYuan(data.yearlyFundBoth[scrubY])}/月${state.houseEnabled && data.yearlyCashHouseMonthly[scrubY] > 0 ? ` · 现金房贷 ¥${fmtYuan(data.yearlyCashHouseMonthly[scrubY])}` : ""}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+          <span style="color:#5B6B7F;">拖动年份游标：</span>
+          <span class="num font-semi" style="padding:2px 9px;border-radius:6px;background:#EAF3FC;color:#0F6CBD;">第 ${scrubY} / ${data.years} 年</span>
+        </div>
+      `;
+
+      const maxAtScrub = Math.max(1, ...data.availableScenarios.map(n => Math.abs(data.balances[n][scrubY])));
+      stage.querySelector("#fluentScrubBars").innerHTML = data.availableScenarios.map(name => {
+        const val = data.balances[name][scrubY];
+        const pct = Math.max(2, Math.min(100, (Math.max(0, val) / maxAtScrub) * 100));
+        const c = pal[name];
+        const diff = name !== "无贷款" ? val - data.balances["无贷款"][scrubY] : null;
+        return `
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;">
+              <span style="font-weight:500;color:#1B2430;">${name}</span>
+              <span class="num font-semi" style="color:${c};">
+                ${fmtWan(val)} 万
+                ${diff !== null ? `<span style="font-weight:400;margin-left:4px;color:#64748B;">(${fmtWan(diff)})</span>` : ""}
+              </span>
+            </div>
+            <div style="width:100%;height:10px;border-radius:999px;overflow:hidden;background:#EDF2F7;">
+              <div style="height:100%;border-radius:999px;width:${pct}%;background:${c};transition:width 0.14s ease;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =====================================================================
+    // 10. Event Binding & Orchestration
+    // =====================================================================
+    function updateActiveDynamic() {
+      const stage = document.getElementById("appStage");
+      const data = projectData();
+      updatePolicySummary(data);
+      stage.querySelectorAll("[data-readout]").forEach(el => {
+        const f = el.dataset.readout;
+        if (SLIDER_FMT[f]) el.textContent = SLIDER_FMT[f](state[f]);
+      });
+      if (state.activeStyle === "minimal") updateMinimalDynamic(stage, data);
+      else if (state.activeStyle === "dark") updateDarkDynamic(stage, data);
+      else if (state.activeStyle === "warm") updateWarmDynamic(stage, data);
+      else updateFluentDynamic(stage, data);
+    }
+
+    function bindScenarioButtons(container) {
+      container.querySelectorAll("button[data-toggle-scenario]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.toggleScenario;
+          state.visible[k] = !state.visible[k];
+          saveState();
+          updateActiveDynamic();
+        });
+        btn.addEventListener("mouseenter", () => {
+          hoveredSeries = btn.dataset.toggleScenario;
+          applySeriesSpotlight(document.querySelector("#appStage svg"));
+        });
+        btn.addEventListener("mouseleave", () => {
+          hoveredSeries = null;
+          applySeriesSpotlight(document.querySelector("#appStage svg"));
+        });
+      });
+    }
+
+    function bindInteractiveShell(stage) {
+      stage.querySelectorAll("input[data-slider]").forEach(el => {
+        el.addEventListener("input", e => {
+          state[e.target.dataset.slider] = Number(e.target.value);
+          saveState();
+          updateActiveDynamic();
+        });
+      });
+      stage.querySelectorAll("button[data-paycount]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.pay_count = Number(btn.dataset.paycount); saveState(); mountActiveStyle();
+        });
+      });
+      stage.querySelectorAll("button[data-toggle-loan]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.toggleLoan;
+          if (k === "house") state.houseEnabled = !state.houseEnabled;
+          if (k === "car") state.carEnabled = !state.carEnabled;
+          saveState(); mountActiveStyle();
+        });
+      });
+      stage.querySelectorAll("input[data-check-loan]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          const k = cb.dataset.checkLoan;
+          if (k === "house") state.houseEnabled = cb.checked;
+          if (k === "car") state.carEnabled = cb.checked;
+          saveState(); updateActiveDynamic();
+        });
+      });
+      stage.querySelectorAll("input[data-loan-pay]").forEach(el => {
+        el.addEventListener("input", e => {
+          const v = Math.max(0, Number(e.target.value) || 0);
+          if (el.dataset.loanPay === "house") state.housePay = v; else state.carPay = v;
+          saveState(); updateActiveDynamic();
+        });
+      });
+      stage.querySelectorAll("input[data-loan-term]").forEach(el => {
+        el.addEventListener("input", e => {
+          const v = Math.max(0, Math.round(Number(e.target.value) || 0));
+          if (el.dataset.loanTerm === "house") state.houseTerm = v; else state.carTerm = v;
+          saveState(); updateActiveDynamic();
+        });
+      });
+      stage.querySelectorAll("input[data-field]").forEach(el => {
+        el.addEventListener("input", e => {
+          state[e.target.dataset.field] = Math.max(0, Number(e.target.value) || 0);
+          saveState(); updateActiveDynamic();
+        });
+      });
+    }
+
+    function mountActiveStyle() {
+      const stage = document.getElementById("appStage");
+      updatePolicySummary(projectData());
+      if (state.activeStyle === "minimal") mountMinimal(stage);
+      else if (state.activeStyle === "dark") mountDark(stage);
+      else if (state.activeStyle === "warm") mountWarm(stage);
+      else mountFluent(stage);
+    }
+
+    // Modal for All 15 Fields
+    function openModal() {
+      const grid = document.getElementById("modalFieldsGrid");
+      const isDark = state.activeStyle === "dark";
+      const inpStyle = isDark
+        ? "border:1px solid #334155;background:#0B101B;color:#F8FAFC;"
+        : "border:1px solid #CBD5E1;background:#F8FAFC;color:#0F172A;";
+      const lblColor = isDark ? "#94A3B8" : "#64748B";
+
+      grid.innerHTML = ALL_FIELD_META.map(([key, lbl, step]) => `
+        <label style="font-size:12px;display:block;">
+          <span style="display:block;margin-bottom:4px;color:${lblColor};">${lbl}</span>
+          <input type="number" data-modal-field="${key}" value="${state[key]}" step="${step}" min="0"
+            class="num-input num" style="${inpStyle}" />
+        </label>
+      `).join("");
+
+      grid.querySelectorAll("input[data-modal-field]").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const k = inp.dataset.modalField;
+          const v = Number(inp.value);
+          if (Number.isFinite(v) && v >= 0) {
+            state[k] = v;
+            saveState();
+            const slider = document.querySelector(`input[data-slider="${k}"]`);
+            if (slider) slider.value = v;
+            if (k === "talentYears") {
+              const pol = document.getElementById("polTalentYears");
+              if (pol) pol.value = v;
+            }
+            if (k === "commuteCost") {
+              const pol = document.getElementById("polCommuteCost");
+              if (pol) pol.value = v;
+            }
+            updateActiveDynamic();
+          }
+        });
+      });
+      document.getElementById("fieldsModal").classList.add("open");
+    }
+
+    document.getElementById("btnModal").addEventListener("click", openModal);
+    document.getElementById("btnCloseModal").addEventListener("click", () => {
+      document.getElementById("fieldsModal").classList.remove("open");
+      mountActiveStyle();
+    });
+    document.getElementById("fieldsModal").addEventListener("click", e => {
+      if (e.target.id === "fieldsModal") {
+        document.getElementById("fieldsModal").classList.remove("open");
+        mountActiveStyle();
+      }
+    });
+    document.getElementById("btnReset").addEventListener("click", () => {
+      const keepStyle = state.activeStyle;
+      Object.assign(state, JSON.parse(JSON.stringify(DEFAULT_STATE)), { activeStyle: keepStyle });
+      saveState();
+      mountPolicyBar();
+      mountActiveStyle();
+    });
+
+    renderTabs();
+    mountPolicyBar();
+    mountActiveStyle();
+  </script>
+</body>
+</html>
